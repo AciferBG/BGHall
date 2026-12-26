@@ -20,7 +20,7 @@ Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, 
 
 | Game version | State |
 |---|---|
-| BG2EE 2.7.2 | reverb running in game; per-area rooms are new in v0.4 |
+| BG2EE 2.7.2 | tested in game, including all areas listed below |
 | BG2EE 2.6.6 | checked against the code of the game, not yet played |
 | EET, other versions | untested |
 
