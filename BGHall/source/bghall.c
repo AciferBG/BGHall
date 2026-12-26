@@ -1,11 +1,14 @@
-/* BGHall - Hall je Area und Area-Typ fuer BG2EE (x64), als vorgeschaltete OpenAL32.dll.
- * Alle OpenAL-Funktionen werden an soft_oal.dll (OpenAL Soft) weitergereicht (bghall.def).
- * Hier liegen nur alGenSources (Stereo-Musik unveraendert ausgeben) und alcMakeContextCurrent: Sobald das Spiel seinen Ton startet, werden zwei Aufrufe umgelenkt:
- *   CSoundMixer::SetEnvironment  (Areawechsel) -> Hall einstellen
- *   CSoundImp::CreateBuffer      (neuer Sound) -> Hallanteil nach Kanal
- * Raumklang: override/SNDRESRF.2DA (Area oder DUNGEON, FOREST, CITY, OUTDOOR, INDOOR -> Raum)
- *            override/SNDENVRN.2DA (Raum -> ENVIRONMENT, VOLUME, DECAY, DAMPING, REVERB_LEVEL)
- * Die Dateien des Spiels werden nicht veraendert. Fehlt eine Stelle, bleibt alles wie im Original. */
+/* BGHall - reverb by area and area type for BG2EE (x64), as an OpenAL32.dll placed in front of OpenAL Soft.
+ * Copyright (c) 2026 Acifer. MIT License, see LICENSE. Developed with the help of Claude (Anthropic).
+ *
+ * All OpenAL functions are forwarded to soft_oal.dll (OpenAL Soft), see bghall.def.
+ * Only two are implemented here: alGenSources (keeps stereo music untouched) and alcMakeContextCurrent.
+ * When the game starts its sound, the calls to two engine functions are redirected:
+ *   CSoundMixer::SetEnvironment  (area change) -> set the reverb
+ *   CSoundImp::CreateBuffer      (new sound)   -> reverb level by channel
+ * Rooms: override/SNDRESRF.2DA (area, or DUNGEON, FOREST, CITY, OUTDOOR, INDOOR -> room)
+ *        override/SNDENVRN.2DA (room -> ENVIRONMENT, VOLUME, DECAY, DAMPING, REVERB_LEVEL)
+ * No file of the game is modified. If a place is not found, everything stays as in the original. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
@@ -19,10 +22,10 @@
 #include "AL/efx-presets.h"
 #include "patterns.h"
 
-#define VERSION_TEXT "BGHall 0.4"
+#define VERSION_TEXT "BGHall 0.4.1"
 #define NCHAN 21
 
-/* Reihenfolge wie in SNDCHANN.2DA */
+/* same order as in SNDCHANN.2DA */
 static const char *const CHANNEL[NCHAN] = {
     "NARRATIO","AREA_AMB","ACTIONS","SWINGS","CASTING","GUI","DIALOG",
     "CHARACT0","CHARACT1","CHARACT2","CHARACT3","CHARACT4","CHARACT5",
@@ -45,7 +48,7 @@ static const struct { const char *name; EFXEAXREVERBPROPERTIES p; } PRESET[] = {
 };
 
 enum { T_DUNGEON, T_FOREST, T_CITY, T_OUTDOOR, T_INDOOR, NTYPE };
-static const char *const TYPE[NTYPE] = { "DUNGEON", "FOREST", "CITY", "OUTDOOR", "INDOOR" };   /* Zeilen in SNDRESRF.2DA */
+static const char *const TYPE[NTYPE] = { "DUNGEON", "FOREST", "CITY", "OUTDOOR", "INDOOR" };   /* rows in SNDRESRF.2DA */
 
 static HMODULE g_self, g_soft;
 static CRITICAL_SECTION g_lock;
@@ -66,9 +69,9 @@ static struct { char name[32]; int env; float volume, decay, damping, level; } g
 static int g_nref, g_nroom;
 static DWORD g_ini_check;
 
-static int g_type = -1;             /* Typ der aktuellen Area, -1 = noch keine */
+static int g_type = -1;             /* type of the current area, -1 = none yet */
 static char g_area[9];
-static int g_hooked;                /* 0 noch nicht versucht, 1 aktiv, -1 nicht moeglich */
+static int g_hooked;                /* 0 not tried yet, 1 active, -1 not possible */
 static ALCcontext *g_ctx;
 static ALuint g_slot, g_effect, g_filter;
 static int g_eax;
@@ -107,7 +110,7 @@ static void logf_(const char *fmt, ...)
 static float clampf(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-/* ---------- Einstellungen ---------- */
+/* ---------- Settings ---------- */
 
 static int ini_int(const char *sec, const char *key, int def)
 {
@@ -127,9 +130,9 @@ static void load_ini(void)
         cfg.send[c] = clampi(ini_int("Channels", CHANNEL[c], CHANNEL_DEF[c]), 0, 100) / 100.0f;
 }
 
-/* ---------- Tabellen ---------- */
+/* ---------- Tables ---------- */
 
-/* Zerlegt eine 2DA in Felder. Zeile 0 = Spaltennamen. Gibt die Zahl der Zeilen zurueck, -1 = Datei fehlt. */
+/* Splits a 2DA into fields. Row 0 = column names. Returns the number of rows, -1 = file missing. */
 typedef void (*row_fn)(int row, char **f, int n);
 static int read_2da(const char *path, row_fn fn)
 {
@@ -141,7 +144,7 @@ static int read_2da(const char *path, row_fn fn)
         int n = 0;
         for (char *t = strtok(line, " \t\r\n"); t && n < 32; t = strtok(NULL, " \t\r\n")) f[n++] = t;
         if (!n) continue;
-        if (no++ < 2) continue;                 /* Signatur und Vorgabewert */
+        if (no++ < 2) continue;                 /* signature and default value */
         fn(++rows, f, n);
     }
     fclose(h);
@@ -181,9 +184,9 @@ static void load_tables(void)
 {
     g_nref = g_nroom = 0;
     int a = read_2da(g_file[1], row_ref), b = read_2da(g_file[2], row_room);
-    if (a < 0) logf_("FEHLER: override/SNDRESRF.2DA fehlt.");
-    if (b < 0) logf_("FEHLER: override/SNDENVRN.2DA fehlt.");
-    logf_("Tabellen: %d Zuordnungen, %d Raeume", g_nref, g_nroom);
+    if (a < 0) logf_("ERROR: override/SNDRESRF.2DA is missing.");
+    if (b < 0) logf_("ERROR: override/SNDENVRN.2DA is missing.");
+    logf_("Tables: %d assignments, %d rooms", g_nref, g_nroom);
 }
 
 static int find_ref(const char *key)
@@ -192,7 +195,7 @@ static int find_ref(const char *key)
     return -1;
 }
 
-/* ---------- Hall ---------- */
+/* ---------- Reverb ---------- */
 
 static void apply_reverb(void)
 {
@@ -203,21 +206,21 @@ static void apply_reverb(void)
     if (ref < 0) ref = find_ref(TYPE[g_type]);
     if (ref >= 0) {
         for (int i = 0; i < g_nroom; i++) if (!_stricmp(g_room[i].name, g_ref[ref].room)) room = i;
-        if (room < 0) logf_("FEHLER: Raum %s steht nicht in SNDENVRN.2DA.", g_ref[ref].room);
+        if (room < 0) logf_("ERROR: room %s is not in SNDENVRN.2DA.", g_ref[ref].room);
     }
     p_alGetError();
-    /* DECAY 0 heisst: kein Hall */
+    /* DECAY 0 means no reverb */
     if (!cfg.enabled || room < 0 || g_room[room].decay <= 0 || g_room[room].volume * g_room[room].level * cfg.strength <= 0) {
         p_alAuxiliaryEffectSloti(g_slot, AL_EFFECTSLOT_EFFECT, AL_EFFECT_NULL);
-        logf_("Area %s, Typ %s, Eintrag %s: %s, kein Hall", area, TYPE[g_type], ref < 0 ? "-" : g_ref[ref].area, room < 0 ? "-" : g_room[room].name);
+        logf_("Area %s, type %s, entry %s: %s, no reverb", area, TYPE[g_type], ref < 0 ? "-" : g_ref[ref].area, room < 0 ? "-" : g_room[room].name);
         return;
     }
-    /* Die Nummern in SNDENVRN.2DA sind gegenueber EAX um 1 verschoben, 0 und 1 sind beide Generic. */
+    /* The numbers in SNDENVRN.2DA are one higher than in EAX; 0 and 1 are both Generic. */
     int pi = g_room[room].env ? g_room[room].env - 1 : 0;
     const EFXEAXREVERBPROPERTIES *p = &PRESET[pi].p;
     float gain = clampf(g_room[room].volume * g_room[room].level * cfg.strength / 100.0f, 0.0f, 1.0f);
     float decay = clampf(g_room[room].decay * cfg.decay / 100.0f, 0.1f, 20.0f);
-    /* DAMPING wie bei EAX: 1 = hell, 0 = dumpf. Bestimmt Lautstaerke und Nachhallzeit der Hoehen. */
+    /* DAMPING as in EAX: 1 = bright, 0 = muffled. Sets level and decay time of the high frequencies. */
     float d = g_room[room].damping, gainhf = clampf(d * d * cfg.treble / 100.0f, 0.0f, 1.0f);
     float hfratio = clampf(0.04f + 0.7f * d, 0.1f, 2.0f);
     if (g_eax) {
@@ -246,11 +249,11 @@ static void apply_reverb(void)
     }
     p_alAuxiliaryEffectSloti(g_slot, AL_EFFECTSLOT_EFFECT, (ALint)g_effect);
     ALenum e = p_alGetError();
-    logf_("Area %s, Typ %s, Eintrag %s: %s (%s), Nachhall %.2f s, Staerke %.0f %%, Hoehen %.0f %%%s", area, TYPE[g_type], g_ref[ref].area,
-          g_room[room].name, PRESET[pi].name, decay, gain * 100, gainhf * 100, e ? "  [OpenAL-Fehler]" : "");
+    logf_("Area %s, type %s, entry %s: %s (%s), decay %.2f s, strength %.0f %%, highs %.0f %%%s", area, TYPE[g_type], g_ref[ref].area,
+          g_room[room].name, PRESET[pi].name, decay, gain * 100, gainhf * 100, e ? "  [OpenAL error]" : "");
 }
 
-/* INI und Tabellen neu lesen, wenn sie gespeichert wurden: Aenderungen wirken im laufenden Spiel. */
+/* Read INI and tables again after they were saved: changes take effect while the game is running. */
 static int files_changed(void)
 {
     int c = 0;
@@ -269,7 +272,7 @@ static void check_ini(void)
     if (now - g_ini_check < 500) return;
     g_ini_check = now;
     if (!files_changed()) return;
-    logf_("Einstellungen neu gelesen");
+    logf_("Settings read again");
     load_ini();
     load_tables();
     apply_reverb();
@@ -280,8 +283,8 @@ static void init_efx(ALCcontext *ctx)
     ALCdevice *dev = p_alcGetContextsDevice(ctx);
     g_slot = 0;
     logf_("OpenAL: %s", p_alGetString(AL_VERSION));
-    if (!p_alcIsExtensionPresent(dev, "ALC_EXT_EFX")) { logf_("FEHLER: Dieses OpenAL kennt keine Effekte (EFX)."); return; }
-#define X(t, n) if (!(p_##n = (t)p_alGetProcAddress(#n))) { logf_("FEHLER: %s fehlt", #n); return; }
+    if (!p_alcIsExtensionPresent(dev, "ALC_EXT_EFX")) { logf_("ERROR: this OpenAL has no effects (EFX)."); return; }
+#define X(t, n) if (!(p_##n = (t)p_alGetProcAddress(#n))) { logf_("ERROR: %s is missing", #n); return; }
     AL_FUNCS(X)
 #undef X
     p_alGetError();
@@ -290,16 +293,16 @@ static void init_efx(ALCcontext *ctx)
     p_alGenFilters(1, &g_filter);
     p_alFilteri(g_filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
     p_alFilterf(g_filter, AL_LOWPASS_GAINHF, 1.0f);
-    if (p_alGetError()) { g_slot = 0; logf_("FEHLER: Hall-Effekt liess sich nicht anlegen."); return; }
+    if (p_alGetError()) { g_slot = 0; logf_("ERROR: could not create the reverb effect."); return; }
     p_alEffecti(g_effect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
     g_eax = !p_alGetError();
     if (!g_eax) p_alEffecti(g_effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
     apply_reverb();
 }
 
-/* ---------- Eingriffe ---------- */
+/* ---------- Hooks ---------- */
 
-/* area kommt aus RDI des Aufrufers (CGameArea). Resref +0x204, Area-Typ +0x40. */
+/* area comes from RDI of the caller (CGameArea). Resref +0x204, area type +0x40. */
 static unsigned char hook_setenv(void *mixer, void *resref, const BYTE *area)
 {
     char name[9] = { 0 };
@@ -308,7 +311,7 @@ static unsigned char hook_setenv(void *mixer, void *resref, const BYTE *area)
     unsigned char r = o_setenv(mixer, resref);
     EnterCriticalSection(&g_lock);
     memcpy(g_area, name, 9);
-    /* gleiche Reihenfolge wie im Spiel */
+    /* same order as in the game */
     g_type = t & 0x20 ? T_DUNGEON : t & 0x10 ? T_FOREST : t & 8 ? T_CITY : t & 1 ? T_OUTDOOR : T_INDOOR;
     check_ini();
     apply_reverb();
@@ -327,7 +330,7 @@ static unsigned char hook_createbuf(BYTE *snd)
     float send = ch >= 0 && ch < NCHAN ? cfg.send[ch] : 0.0f;
     if (src && send > 0) {
         p_alFilterf(g_filter, AL_LOWPASS_GAIN, send);
-        /* Koordinaten sind Pixel, nicht Meter: automatische Daempfung nach Entfernung waere viel zu stark */
+        /* Coordinates are pixels, not metres: automatic attenuation by distance would be far too strong */
         p_alSourcei(src, AL_AUXILIARY_SEND_FILTER_GAIN_AUTO, AL_FALSE);
         p_alSourcei(src, AL_AUXILIARY_SEND_FILTER_GAINHF_AUTO, AL_FALSE);
         p_alSourcef(src, AL_ROOM_ROLLOFF_FACTOR, cfg.distance / 100.0f);
@@ -336,15 +339,15 @@ static unsigned char hook_createbuf(BYTE *snd)
     if (g_log_sounds && g_sounds < 1000) {
         char name[9] = { 0 };
         memcpy(name, snd + 0x10, 8);
-        logf_("  Sound %-8s Kanal %2d %-8s Anteil %3d %%", name, ch, ch >= 0 && ch < NCHAN ? CHANNEL[ch] : "?", (int)(send * 100 + 0.5f));
-        if (++g_sounds == 1000) logf_("  (weitere Sounds werden nicht mehr protokolliert)");
+        logf_("  Sound %-8s channel %2d %-8s reverb %3d %%", name, ch, ch >= 0 && ch < NCHAN ? CHANNEL[ch] : "?", (int)(send * 100 + 0.5f));
+        if (++g_sounds == 1000) logf_("  (no further sounds are logged)");
     }
     p_alGetError();
     LeaveCriticalSection(&g_lock);
     return r;
 }
 
-/* ---------- Stellen in der EXE finden ---------- */
+/* ---------- Finding the places in the EXE ---------- */
 
 static BYTE *find_pattern(BYTE *text, size_t size, const char *pat, int *hits)
 {
@@ -408,24 +411,24 @@ static int install_hooks(BYTE *mod)
     DWORD old;
     for (int i = 0; i < nt->FileHeader.NumberOfSections; i++)
         if (!memcmp(s[i].Name, ".text\0\0", 8)) { text = mod + s[i].VirtualAddress; size = s[i].Misc.VirtualSize; }
-    if (!text) { logf_("FEHLER: Kein Codebereich gefunden."); return 0; }
+    if (!text) { logf_("ERROR: no code section found."); return 0; }
     fe = find_pattern(text, size, PAT_SETENV, &he);
     fb = find_pattern(text, size, PAT_CREATEBUF, &hb);
-    logf_("SetEnvironment: %d Treffer, CreateBuffer: %d Treffer", he, hb);
+    logf_("Matches: SetEnvironment %d, CreateBuffer %d", he, hb);
     if (he != 1 || hb != 1) return 0;
     ne = find_calls(text, size, fe, ce, 4);
     nb = find_calls(text, size, fb, cb, 4);
-    logf_("Aufrufe: SetEnvironment %d, CreateBuffer %d", ne, nb);
+    logf_("Calls: SetEnvironment %d, CreateBuffer %d", ne, nb);
     if (ne < 1 || ne > 4 || nb < 1 || nb > 4) return 0;
-    /* Nach dem Aufruf muss test al,al / jne / movzx eax,word [rdi+40h] stehen, sonst ist RDI nicht die Area. */
+    /* The call must be followed by test al,al / jne / movzx eax,word [rdi+40h], otherwise RDI is not the area. */
     for (int i = 0; i < ne; i++) {
         static const BYTE want[] = { 0x0F, 0xB7, 0x47, 0x40 };
         if (ce[i][5] != 0x84 || ce[i][6] != 0xC0 || ce[i][7] != 0x75 || memcmp(ce[i] + 9, want, 4)) {
-            logf_("FEHLER: Aufruf %d von SetEnvironment sieht anders aus als erwartet.", i + 1);
+            logf_("ERROR: call %d of SetEnvironment does not look as expected.", i + 1);
             return 0;
         }
     }
-    if (!(stub = alloc_near(mod))) { logf_("FEHLER: Kein Speicher in der Naehe der EXE."); return 0; }
+    if (!(stub = alloc_near(mod))) { logf_("ERROR: no memory available near the EXE."); return 0; }
     /* mov r8, rdi / jmp [rip] hook_setenv */
     static const BYTE s1[] = { 0x49, 0x89, 0xF8, 0xFF, 0x25, 0, 0, 0, 0 };
     static const BYTE s2[] = { 0xFF, 0x25, 0, 0, 0, 0 };
@@ -436,9 +439,9 @@ static int install_hooks(BYTE *mod)
     FlushInstructionCache(GetCurrentProcess(), stub, 64);
     o_setenv = (fn_setenv)fe;
     o_createbuf = (fn_createbuf)fb;
-    for (int i = 0; i < ne; i++) if (!patch_call(ce[i], stub)) { logf_("FEHLER: Eingriff bei SetEnvironment nicht moeglich."); return 0; }
-    for (int i = 0; i < nb; i++) if (!patch_call(cb[i], stub + 32)) { logf_("FEHLER: Eingriff bei CreateBuffer nicht moeglich."); return 0; }
-    logf_("Beide Stellen gefunden und verbunden.");
+    for (int i = 0; i < ne; i++) if (!patch_call(ce[i], stub)) { logf_("ERROR: could not redirect SetEnvironment."); return 0; }
+    for (int i = 0; i < nb; i++) if (!patch_call(cb[i], stub + 32)) { logf_("ERROR: could not redirect CreateBuffer."); return 0; }
+    logf_("Both places found and connected.");
     return 1;
 }
 
@@ -455,8 +458,8 @@ static int load_soft(void)
     return 1;
 }
 
-/* Bei Kopfhoerern (HRTF) stellt OpenAL Soft Stereo als zwei virtuelle Lautsprecher dar und mischt links und rechts.
- * Damit Musik klingt wie frueher, gehen Stereo-Kanaele direkt an die Lautsprecher. Mono bleibt unberuehrt. */
+/* With headphones (HRTF), OpenAL Soft renders stereo as two virtual speakers and blends left and right.
+ * To keep music as it was, stereo channels go straight to the output. Mono is not affected. */
 AL_API void AL_APIENTRY alGenSources(ALsizei n, ALuint *src)
 {
     if (!load_soft()) return;
@@ -485,14 +488,14 @@ ALC_API ALCboolean ALC_APIENTRY alcMakeContextCurrent(ALCcontext *ctx)
         GetModuleFileNameA(NULL, exe, MAX_PATH);
         logf_("%s, %s", VERSION_TEXT, exe);
         files_changed();
-        if (GetFileAttributesA(g_ini) == INVALID_FILE_ATTRIBUTES) logf_("bghall.ini fehlt, es gelten die Vorgaben.");
+        if (GetFileAttributesA(g_ini) == INVALID_FILE_ATTRIBUTES) logf_("bghall.ini is missing, using defaults.");
         load_ini();
         load_tables();
     }
     g_ctx = ctx;
     if (!g_hooked) g_hooked = install_hooks((BYTE *)HOST_MODULE) ? 1 : -1;
     if (g_hooked > 0) init_efx(ctx);
-    else logf_("Hall ist aus, das Spiel laeuft normal weiter.");
+    else logf_("Reverb is off, the game continues normally.");
     LeaveCriticalSection(&g_lock);
     return r;
 }

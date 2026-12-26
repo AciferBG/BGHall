@@ -2,7 +2,7 @@
 
 Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
 
-**Status: experiment (v0.4).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.4.1).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 ## What it does
 
@@ -112,7 +112,6 @@ The places are found by pattern search, not by fixed addresses.
 
 - One environment per area. A narrow corridor and a large hall in the same area sound alike.
 - No macOS, Linux, iOS or Android version.
-- The setup, the comments and the log are in German for now.
 
 ## Reporting problems
 
@@ -120,7 +119,7 @@ Please attach `bghall.log` from the game folder and name your game version. The 
 
 ## Building
 
-The source is in `BGHall/Quelltext`. You need mingw-w64 and the `AL` header folder from OpenAL Soft 1.24.3; `build.sh` contains the command.
+The source is in `BGHall/source`. You need mingw-w64 and the `AL` header folder from OpenAL Soft 1.24.3; `build.sh` contains the command.
 
 ## Credits
 
@@ -131,4 +130,4 @@ The source is in `BGHall/Quelltext`. You need mingw-w64 and the `AL` header fold
 - [WeiDU](https://github.com/WeiDUorg/weidu) (GPL)
 - [Infinity Sounds](https://mods.shsforums.net/readmes/infinity-sounds/readme-infinitysounds.html), which restores EAX for the original BG2
 
-BGHall itself is released under the MIT License. The licences of OpenAL Soft are in `BGHall/Lizenzen`. No files from Baldur's Gate are included.
+BGHall itself is released under the MIT License. The licences of OpenAL Soft are in `BGHall/licences`. No files from Baldur's Gate are included.
