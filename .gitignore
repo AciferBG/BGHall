@@ -1,0 +1,5 @@
+BGHall/backup/
+*.DEBUG
+*.debug
+WeiDU.log
+bghall.log

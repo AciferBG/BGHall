@@ -1,0 +1,65 @@
+BACKUP ~BGHall/backup~
+AUTHOR ~Acifer~
+VERSION ~0.4~
+
+///////////////////////////////////////////////////////////////////////////////
+// BGHall: Hall je Area und Area-Typ (EAX-Ersatz)
+///////////////////////////////////////////////////////////////////////////////
+
+BEGIN ~BGHall: Raumklang mit Hall je Area~ DESIGNATED 0
+REQUIRE_PREDICATE (GAME_IS ~bg2ee eet~) ~Nur mit BG2EE oder EET.~
+REQUIRE_PREDICATE (~%WEIDU_OS%~ STRING_EQUAL_CASE ~win32~) ~Nur unter Windows.~
+REQUIRE_PREDICATE (FILE_EXISTS ~Baldur.exe~) ~Baldur.exe wurde im Spielordner nicht gefunden.~
+
+// Die DLL ist 64 Bit. Mit einer 32-Bit-EXE (vor 2.6) startet das Spiel damit nicht mehr.
+OUTER_SET machine = 0
+COPY - ~Baldur.exe~ ~Baldur.exe~
+	READ_LONG 0x3c pe
+	READ_SHORT (pe + 4) machine
+ACTION_IF (machine != 0x8664) BEGIN
+	FAIL ~Diese Baldur.exe ist nicht 64 Bit. BGHall braucht BG2EE 2.6 oder neuer.~
+END
+
+// Eine vorhandene OpenAL32.dll sichert WeiDU in BGHall/backup/0 und stellt sie beim Deinstallieren wieder her.
+ACTION_IF FILE_EXISTS ~OpenAL32.dll~ BEGIN
+	PRINT ~Vorhandene OpenAL32.dll wird in BGHall/backup/0 gesichert.~
+END
+COPY ~BGHall/dll/OpenAL32.dll~ ~OpenAL32.dll~
+     ~BGHall/dll/soft_oal.dll~ ~soft_oal.dll~
+     ~BGHall/bghall.ini~       ~bghall.ini~
+
+///////////////////////////////////////////////////////////////////////////////
+// SNDENVRN.2DA: Raeume
+// ENVIRONMENT:  1 Generic, 2 PaddedCell, 3 Room, 4 Bathroom, 5 LivingRoom, 6 StoneRoom, 7 Auditorium,
+//               8 ConcertHall, 9 Cave, 10 Arena, 11 Hangar, 12 CarpetedHallway, 13 Hallway, 14 StoneCorridor,
+//               15 Alley, 16 Forest, 17 City, 18 Mountains, 19 Quarry, 20 Plain, 21 ParkingLot, 22 SewerPipe,
+//               23 Underwater, 24 Drugged, 25 Dizzy, 26 Psychotic
+// VOLUME x REVERB_LEVEL = Staerke, DECAY = Nachhall in Sekunden (0 = kein Hall), DAMPING: 1 = hell, 0 = dumpf
+///////////////////////////////////////////////////////////////////////////////
+
+COPY_EXISTING ~SNDENVRN.2DA~ ~override~
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^STONE0[ %TAB%][^%MNL%%LNL%]*~ ~STONE0  6  1.0  2.309  0.53  0.6~    // Original: 6 1.0 2.309 0.888 0.08
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^CITY00[ %TAB%][^%MNL%%LNL%]*~ ~CITY00  17  1.0  2.0  0.4  0.3~      // Original: 17 1.0 2.767 0.224 1.0
+
+APPEND ~SNDENVRN.2DA~ ~BHDRAGN  7  1.0  5.5  0.8  0.9~  UNLESS ~^BHDRAGN~    // Grosse Halle, hell, lang
+APPEND ~SNDENVRN.2DA~ ~BHUNDER  1  1.0  4.0  0.3  0.6~  UNLESS ~^BHUNDER~    // Unterreich: gross, dumpf, kaum erste Echos
+APPEND ~SNDENVRN.2DA~ ~BHCELLR  14  1.0  0.8  0.5  0.5~ UNLESS ~^BHCELLR~    // Enge Kellergaenge, kurz
+
+///////////////////////////////////////////////////////////////////////////////
+// SNDRESRF.2DA: Area -> Raum. Ein Eintrag je Area hat Vorrang vor dem Area-Typ.
+///////////////////////////////////////////////////////////////////////////////
+
+COPY_EXISTING ~SNDRESRF.2DA~ ~override~
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^AR0700[ %TAB%]+STONE0~ ~AR0700  CITY00~    // Waukeens Promenade liegt im Freien
+
+APPEND ~SNDRESRF.2DA~ ~AR1402   BHDRAGN~ UNLESS ~^AR1402~    // Schattendrache
+APPEND ~SNDRESRF.2DA~ ~AR2100   BHUNDER~ UNLESS ~^AR2100~    // Unterreich
+APPEND ~SNDRESRF.2DA~ ~AR1301   BHCELLR~ UNLESS ~^AR1301~    // De'Arnise-Keller
+APPEND ~SNDRESRF.2DA~ ~AR1008   STONE0~  UNLESS ~^AR1008~    // Twisted Rune, hat kein Dungeon-Flag
+
+// Vorgaben je Area-Typ
+APPEND ~SNDRESRF.2DA~ ~DUNGEON  STONE0~  UNLESS ~^DUNGEON~
+APPEND ~SNDRESRF.2DA~ ~FOREST   GENRIC~  UNLESS ~^FOREST~
+APPEND ~SNDRESRF.2DA~ ~CITY     GENRIC~  UNLESS ~^CITY~
+APPEND ~SNDRESRF.2DA~ ~OUTDOOR  GENRIC~  UNLESS ~^OUTDOOR~
+APPEND ~SNDRESRF.2DA~ ~INDOOR   GENRIC~  UNLESS ~^INDOOR~

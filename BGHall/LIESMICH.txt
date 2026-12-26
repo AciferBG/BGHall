@@ -1,0 +1,32 @@
+BGHall 0.4 (Prototyp)
+Hall je Area für Baldur's Gate II: Enhanced Edition 2.6.6 und 2.7.2 sowie EET, nur Windows. EEex wird nicht gebraucht.
+
+INSTALLIEREN
+1. Spiel beenden. Wer BGHall 0.1 bis 0.3 von Hand eingebaut hat, löscht vorher OpenAL32.dll, soft_oal.dll und
+   bghall.ini im Spielordner.
+2. Zip in den Spielordner entpacken und Setup-BGHall.exe starten.
+Eine vorhandene OpenAL32.dll (zum Beispiel von Infinity Sounds) sichert WeiDU in BGHall/backup/0 und stellt sie beim
+Deinstallieren wieder her.
+
+RAUM JE AREA
+override/SNDRESRF.2DA   Area -> Raum. Ein Eintrag je Area hat Vorrang. Sonst gilt die Zeile des Area-Typs:
+                        DUNGEON, FOREST, CITY, OUTDOOR oder INDOOR.
+override/SNDENVRN.2DA   Raum -> Klang:
+                        ENVIRONMENT    Grundraum, Nummern siehe BGHall.tp2
+                        VOLUME x REVERB_LEVEL   Stärke, je 0 bis 1
+                        DECAY          Nachhall in Sekunden, 0 = kein Hall
+                        DAMPING        1 = hell, 0 = dumpf
+Änderungen in override wirken im laufenden Spiel beim nächsten Sound. Dauerhaft gehören sie in BGHall.tp2.
+
+ANDERE MODS
+APPEND ~SNDRESRF.2DA~ ~MEINAR  STONE0~ UNLESS ~^MEINAR~
+Ohne BGHall bleiben solche Einträge ohne Wirkung.
+
+EINSTELLEN
+bghall.ini im Spielordner: Gesamtstärke, Nachhall, Höhen und Hallanteil je Kanal. Gilt für alle Areas.
+Beim erneuten Installieren wird sie ersetzt.
+
+FEHLERSUCHE
+bghall.log im Spielordner zeigt je Area den benutzten Eintrag und Raum sowie den Kanal jedes Sounds.
+
+soft_oal.dll ist OpenAL Soft 1.24.3 (https://openal-soft.org), unverändert, LGPL. Siehe Ordner Lizenzen.
