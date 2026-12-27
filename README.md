@@ -1,8 +1,8 @@
 # BGHall
 
-Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
+Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
 
-**Status: experiment (v0.4.3).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.5.0).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 ## What it does
 
@@ -16,12 +16,13 @@ Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, 
 ## Requirements
 
 - Windows
-- BG2EE 2.6 or newer (64-bit)
+- BGEE (with or without SoD), BG2EE or EET, version 2.6 or newer (64-bit)
 
 | Game version | State |
 |---|---|
 | BG2EE 2.7.2 | tested in game, including all areas listed below |
 | BG2EE 2.6.6 | tested in game |
+| BGEE 2.6 | first test in game passed: game recognised, reverb active in dungeons |
 | EET, other versions | untested |
 
 If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: no reverb, but the sound still works.
@@ -36,7 +37,7 @@ If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGH
 
 **Infinity Sounds:** its component "Enhance Positional Audio" probably uses its own `OpenAL32.dll`. The two have not been tested together.
 
-## First test areas
+## First test areas (BG2EE and EET)
 
 | Area | Room | Sound |
 |---|---|---|
@@ -47,6 +48,8 @@ If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGH
 | AR0700, Waukeen's Promenade | `CITY00` | just a hint |
 
 All other dungeons use `STONE0` unless `SNDRESRF.2DA` says otherwise. Other area types stay dry for now.
+
+BGEE has no entries for single areas yet. Every area flagged as a dungeon uses `STONE0`.
 
 ## For modders
 
@@ -64,7 +67,7 @@ APPEND ~SNDENVRN.2DA~ ~MYROOM  9            1.0     3.0    0.4      0.6~ UNLESS 
 APPEND ~SNDRESRF.2DA~ ~MYAREA  MYROOM~ UNLESS ~^MYAREA~
 ```
 
-As far as I can tell, BG2EE itself makes no use of these entries, so they do no harm without BGHall.
+As far as I can tell, the game itself makes no use of these entries, so they do no harm without BGHall.
 
 | Column | Meaning in BGHall |
 |---|---|

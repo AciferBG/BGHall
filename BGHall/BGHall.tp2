@@ -1,13 +1,13 @@
 BACKUP ~BGHall/backup~
 AUTHOR ~Acifer~
-VERSION ~0.4.3~
+VERSION ~0.5.0~
 
 ///////////////////////////////////////////////////////////////////////////////
 // BGHall: reverb by area and area type
 ///////////////////////////////////////////////////////////////////////////////
 
 BEGIN ~BGHall: Environmental reverb by area~ DESIGNATED 0
-REQUIRE_PREDICATE (GAME_IS ~bg2ee eet~) ~BG2EE or EET only.~
+REQUIRE_PREDICATE (GAME_IS ~bgee bg2ee eet~) ~BGEE, BG2EE or EET only.~
 REQUIRE_PREDICATE (~%WEIDU_OS%~ STRING_EQUAL_CASE ~win32~) ~Windows only.~
 REQUIRE_PREDICATE (FILE_EXISTS ~Baldur.exe~) ~Baldur.exe was not found in the game folder.~
 
@@ -17,7 +17,7 @@ COPY - ~Baldur.exe~ ~Baldur.exe~
 	READ_LONG 0x3c pe
 	READ_SHORT (pe + 4) machine
 ACTION_IF (machine != 0x8664) BEGIN
-	FAIL ~This Baldur.exe is not 64-bit. BGHall needs BG2EE 2.6 or newer.~
+	FAIL ~This Baldur.exe is not 64-bit. BGHall needs version 2.6 or newer.~
 END
 
 // WeiDU saves an existing OpenAL32.dll in BGHall/backup/0 and restores it on uninstall.
@@ -37,9 +37,22 @@ COPY ~BGHall/dll/OpenAL32.dll~ ~OpenAL32.dll~
 // VOLUME x REVERB_LEVEL = strength, DECAY = decay time in seconds (0 = no reverb), DAMPING: 1 = bright, 0 = muffled
 ///////////////////////////////////////////////////////////////////////////////
 
+// If the game does not have the two tables, create them.
+ACTION_IF NOT FILE_EXISTS_IN_GAME ~SNDENVRN.2DA~ BEGIN
+	COPY ~BGHall/2da/SNDENVRN.2DA~ ~override~
+END
+ACTION_IF NOT FILE_EXISTS_IN_GAME ~SNDRESRF.2DA~ BEGIN
+	COPY ~BGHall/2da/SNDRESRF.2DA~ ~override~
+END
+
 COPY_EXISTING ~SNDENVRN.2DA~ ~override~
-	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^STONE0[ %TAB%][^%MNL%%LNL%]*~ ~STONE0  6  1.0  2.309  0.53  0.6~    // original: 6 1.0 2.309 0.888 0.08
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^STONE0[ %TAB%][^%MNL%%LNL%]*~ ~STONE0  6  1.0  2.309  0.53  0.4~    // original: 6 1.0 2.309 0.888 0.08
 	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^CITY00[ %TAB%][^%MNL%%LNL%]*~ ~CITY00  17  1.0  2.0  0.4  0.3~      // original: 17 1.0 2.767 0.224 1.0
+
+// Only if a row is missing
+APPEND ~SNDENVRN.2DA~ ~STONE0  6  1.0  2.309  0.53  0.4~  UNLESS ~^STONE0~
+APPEND ~SNDENVRN.2DA~ ~CITY00  17  1.0  2.0  0.4  0.3~    UNLESS ~^CITY00~
+APPEND ~SNDENVRN.2DA~ ~GENRIC  0  1.0  0.0  1.0  1.0~     UNLESS ~^GENRIC[ %TAB%]~
 
 APPEND ~SNDENVRN.2DA~ ~BHDRAGN  7  1.0  5.5  0.8  0.9~  UNLESS ~^BHDRAGN~    // large hall, bright, long
 APPEND ~SNDENVRN.2DA~ ~BHUNDER  1  1.0  4.0  0.3  0.6~  UNLESS ~^BHUNDER~    // Underdark: large, muffled, hardly any early reflections
@@ -49,13 +62,21 @@ APPEND ~SNDENVRN.2DA~ ~BHCELLR  14  1.0  0.8  0.5  0.5~ UNLESS ~^BHCELLR~    // 
 // SNDRESRF.2DA: area -> room. An entry for an area takes precedence over its area type.
 ///////////////////////////////////////////////////////////////////////////////
 
-COPY_EXISTING ~SNDRESRF.2DA~ ~override~
-	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^AR0700[ %TAB%]+STONE0~ ~AR0700  CITY00~    // Waukeen's Promenade is outdoors
+// BGEE and BG2EE use the same area numbers for different areas, so these entries are for BG2EE and EET only.
+ACTION_IF GAME_IS ~bg2ee eet~ BEGIN
+	COPY_EXISTING ~SNDRESRF.2DA~ ~override~
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^AR0700[ %TAB%]+STONE0~ ~AR0700  CITY00~    // Waukeen's Promenade is outdoors
 
-APPEND ~SNDRESRF.2DA~ ~AR1402   BHDRAGN~ UNLESS ~^AR1402~    // Shadow Dragon
-APPEND ~SNDRESRF.2DA~ ~AR2100   BHUNDER~ UNLESS ~^AR2100~    // Underdark
-APPEND ~SNDRESRF.2DA~ ~AR1301   BHCELLR~ UNLESS ~^AR1301~    // de'Arnise cellar
-APPEND ~SNDRESRF.2DA~ ~AR1008   STONE0~  UNLESS ~^AR1008~    // Twisted Rune, has no dungeon flag
+	APPEND ~SNDRESRF.2DA~ ~AR1402   BHDRAGN~ UNLESS ~^AR1402~    // Shadow Dragon
+	APPEND ~SNDRESRF.2DA~ ~AR2100   BHUNDER~ UNLESS ~^AR2100~    // Underdark
+	APPEND ~SNDRESRF.2DA~ ~AR1301   BHCELLR~ UNLESS ~^AR1301~    // de'Arnise cellar
+	APPEND ~SNDRESRF.2DA~ ~AR1008   STONE0~  UNLESS ~^AR1008~    // Twisted Rune, has no dungeon flag
+END ELSE BEGIN
+	// BGEE: remove rows of BG2 areas, should the table contain any. The area type decides instead.
+	COPY_EXISTING ~SNDRESRF.2DA~ ~override~
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^AR[0-9][0-9][0-9][0-9][ %TAB%]+\(STONE0\|GENRIC\)[ %TAB%]*[%MNL%%LNL%]+~ ~~
+	BUT_ONLY
+END
 
 // Defaults by area type
 APPEND ~SNDRESRF.2DA~ ~DUNGEON  STONE0~  UNLESS ~^DUNGEON~

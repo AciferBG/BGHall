@@ -1,4 +1,4 @@
-/* BGHall - reverb by area and area type for BG2EE (x64), as an OpenAL32.dll placed in front of OpenAL Soft.
+/* BGHall - reverb by area and area type for BGEE and BG2EE (x64), as an OpenAL32.dll placed in front of OpenAL Soft.
  * Copyright (c) 2026 Acifer. MIT License, see LICENSE. Developed with the help of Claude (Anthropic).
  *
  * All OpenAL functions are forwarded to soft_oal.dll (OpenAL Soft), see bghall.def.
@@ -23,7 +23,7 @@
 #include "AL/efx-presets.h"
 #include "patterns.h"
 
-#define VERSION_TEXT "BGHall 0.4.3"
+#define VERSION_TEXT "BGHall 0.5.0"
 #define NCHAN 21
 
 /* same order as in SNDCHANN.2DA */
