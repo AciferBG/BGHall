@@ -1,6 +1,6 @@
 BACKUP ~BGHall/backup~
 AUTHOR ~Acifer~
-VERSION ~0.5.0~
+VERSION ~0.5.1~
 
 ///////////////////////////////////////////////////////////////////////////////
 // BGHall: reverb by area and area type
@@ -55,6 +55,7 @@ APPEND ~SNDENVRN.2DA~ ~CITY00  17  1.0  2.0  0.4  0.3~    UNLESS ~^CITY00~
 APPEND ~SNDENVRN.2DA~ ~GENRIC  0  1.0  0.0  1.0  1.0~     UNLESS ~^GENRIC[ %TAB%]~
 
 APPEND ~SNDENVRN.2DA~ ~BHDRAGN  7  1.0  5.5  0.8  0.9~  UNLESS ~^BHDRAGN~    // large hall, bright, long
+APPEND ~SNDENVRN.2DA~ ~BHTEMPL  7  1.0  3.0  0.8  0.9~  UNLESS ~^BHTEMPL~    // temples and throne rooms: as rich as BHDRAGN, but shorter
 APPEND ~SNDENVRN.2DA~ ~BHUNDER  1  1.0  4.0  0.3  0.6~  UNLESS ~^BHUNDER~    // Underdark: large, muffled, hardly any early reflections
 APPEND ~SNDENVRN.2DA~ ~BHCELLR  14  1.0  0.8  0.5  0.5~ UNLESS ~^BHCELLR~    // narrow cellar corridors, short
 
@@ -71,6 +72,15 @@ ACTION_IF GAME_IS ~bg2ee eet~ BEGIN
 	APPEND ~SNDRESRF.2DA~ ~AR2100   BHUNDER~ UNLESS ~^AR2100~    // Underdark
 	APPEND ~SNDRESRF.2DA~ ~AR1301   BHCELLR~ UNLESS ~^AR1301~    // de'Arnise cellar
 	APPEND ~SNDRESRF.2DA~ ~AR1008   STONE0~  UNLESS ~^AR1008~    // Twisted Rune, has no dungeon flag
+
+	// Temples and halls
+	APPEND ~SNDRESRF.2DA~ ~AR0308   BHTEMPL~ UNLESS ~^AR0308~    // Harper Hold, first floor
+	APPEND ~SNDRESRF.2DA~ ~AR0512   BHTEMPL~ UNLESS ~^AR0512~    // Temple of Helm, Bridge District
+	APPEND ~SNDRESRF.2DA~ ~AR0901   BHTEMPL~ UNLESS ~^AR0901~    // Temple of Helm
+	APPEND ~SNDRESRF.2DA~ ~AR0902   BHTEMPL~ UNLESS ~^AR0902~    // Temple of Lathander
+	APPEND ~SNDRESRF.2DA~ ~AR0903   BHTEMPL~ UNLESS ~^AR0903~    // Order of the Radiant Heart
+	APPEND ~SNDRESRF.2DA~ ~AR0904   BHTEMPL~ UNLESS ~^AR0904~    // Temple of Talos
+	APPEND ~SNDRESRF.2DA~ ~AR1010   BHTEMPL~ UNLESS ~^AR1010~    // Temple of Waukeen
 END ELSE BEGIN
 	// BGEE: remove rows of BG2 areas, should the table contain any. The area type decides instead.
 	COPY_EXISTING ~SNDRESRF.2DA~ ~override~

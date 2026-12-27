@@ -23,7 +23,7 @@
 #include "AL/efx-presets.h"
 #include "patterns.h"
 
-#define VERSION_TEXT "BGHall 0.5.0"
+#define VERSION_TEXT "BGHall 0.5.1"
 #define NCHAN 21
 
 /* same order as in SNDCHANN.2DA */

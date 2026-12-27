@@ -2,7 +2,7 @@
 
 Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
 
-**Status: experiment (v0.5.0).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.5.1).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 ## What it does
 
@@ -20,7 +20,7 @@ Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: E
 
 | Game version | State |
 |---|---|
-| BG2EE 2.7.2 | tested in game, including all areas listed below |
+| BG2EE 2.7.2 | tested in game |
 | BG2EE 2.6.6 | tested in game |
 | BGEE 2.6 | first test in game passed: game recognised, reverb active in dungeons |
 | EET, other versions | untested |
@@ -44,6 +44,13 @@ If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGH
 | AR1402, Shadow Dragon | `BHDRAGN` | 5.5 s, strong and bright |
 | AR2100, Underdark | `BHUNDER` | 4 s, very muffled, hardly any early reflections |
 | AR1301, de'Arnise cellar | `BHCELLR` | 0.8 s, narrow corridors |
+| AR0308, Harper Hold, first floor | `BHTEMPL` | 3 s, rich and bright |
+| AR0512, Temple of Helm, Bridge District | `BHTEMPL` | 3 s, rich and bright |
+| AR0901, Temple of Helm | `BHTEMPL` | 3 s, rich and bright |
+| AR0902, Temple of Lathander | `BHTEMPL` | 3 s, rich and bright |
+| AR0903, Order of the Radiant Heart | `BHTEMPL` | 3 s, rich and bright |
+| AR0904, Temple of Talos | `BHTEMPL` | 3 s, rich and bright |
+| AR1010, Temple of Waukeen | `BHTEMPL` | 3 s, rich and bright |
 | AR1008, Twisted Rune | `STONE0` | like a regular dungeon; the area has no dungeon flag |
 | AR0700, Waukeen's Promenade | `CITY00` | just a hint |
 
