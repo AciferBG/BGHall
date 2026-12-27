@@ -2,7 +2,7 @@
 
 Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
 
-**Status: experiment (v0.4.1).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.4.3).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 ## What it does
 
@@ -21,7 +21,7 @@ Environmental reverb for Baldur's Gate II: Enhanced Edition. Voices, footsteps, 
 | Game version | State |
 |---|---|
 | BG2EE 2.7.2 | tested in game, including all areas listed below |
-| BG2EE 2.6.6 | checked against the code of the game, not yet played |
+| BG2EE 2.6.6 | tested in game |
 | EET, other versions | untested |
 
 If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: no reverb, but the sound still works.
@@ -91,6 +91,7 @@ An entry for an area comes first. Without one, the row of its area type counts: 
 | `Treble` | high frequencies of the reverb in percent |
 | `TrebleFrom` | frequency in Hz from which the highs are reduced |
 | `Distance` | how much the reverb fades with distance |
+| `StereoOutput` | 1 = plain stereo, for speakers and headphones; 0 = let OpenAL Soft choose, for real 5.1 or 7.1 speakers (restart needed) |
 | `DirectStereo` | 1 = leave stereo music untouched, also with headphones |
 | `LogSounds` | 1 = write the first 1000 sounds to the log |
 | `[Channels]` | reverb per channel in percent, named as in `SNDCHANN.2DA` |

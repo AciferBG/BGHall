@@ -151,7 +151,7 @@ EXPORTS
   alcCaptureStart = soft_oal.alcCaptureStart
   alcCaptureStop = soft_oal.alcCaptureStop
   alcCloseDevice = soft_oal.alcCloseDevice
-  alcCreateContext = soft_oal.alcCreateContext
+  alcCreateContext
   alcDestroyContext = soft_oal.alcDestroyContext
   alcDevicePauseSOFT = soft_oal.alcDevicePauseSOFT
   alcDeviceResumeSOFT = soft_oal.alcDeviceResumeSOFT

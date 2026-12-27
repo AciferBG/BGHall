@@ -2,7 +2,8 @@
  * Copyright (c) 2026 Acifer. MIT License, see LICENSE. Developed with the help of Claude (Anthropic).
  *
  * All OpenAL functions are forwarded to soft_oal.dll (OpenAL Soft), see bghall.def.
- * Only two are implemented here: alGenSources (keeps stereo music untouched) and alcMakeContextCurrent.
+ * Three are implemented here: alcCreateContext (plain stereo output), alGenSources (keeps stereo music untouched)
+ * and alcMakeContextCurrent (start).
  * When the game starts its sound, the calls to two engine functions are redirected:
  *   CSoundMixer::SetEnvironment  (area change) -> set the reverb
  *   CSoundImp::CreateBuffer      (new sound)   -> reverb level by channel
@@ -22,7 +23,7 @@
 #include "AL/efx-presets.h"
 #include "patterns.h"
 
-#define VERSION_TEXT "BGHall 0.4.1"
+#define VERSION_TEXT "BGHall 0.4.3"
 #define NCHAN 21
 
 /* same order as in SNDCHANN.2DA */
@@ -84,7 +85,9 @@ static int g_eax;
 AL_FUNCS(X)
 #undef X
 static ALCboolean (ALC_APIENTRY *p_alcMakeContextCurrent)(ALCcontext *);
+static ALCcontext *(ALC_APIENTRY *p_alcCreateContext)(ALCdevice *, const ALCint *);
 static ALCdevice *(ALC_APIENTRY *p_alcGetContextsDevice)(ALCcontext *);
+static void (ALC_APIENTRY *p_alcGetIntegerv)(ALCdevice *, ALCenum, ALCsizei, ALCint *);
 static ALCboolean (ALC_APIENTRY *p_alcIsExtensionPresent)(ALCdevice *, const ALCchar *);
 static void (AL_APIENTRY *p_alGenSources)(ALsizei, ALuint *);
 static ALenum (AL_APIENTRY *p_alGetError)(void);
@@ -282,7 +285,13 @@ static void init_efx(ALCcontext *ctx)
 {
     ALCdevice *dev = p_alcGetContextsDevice(ctx);
     g_slot = 0;
-    logf_("OpenAL: %s", p_alGetString(AL_VERSION));
+    ALCint hrtf = 0, mode = 0;
+    p_alcGetIntegerv(dev, ALC_HRTF_SOFT, 1, &hrtf);
+    if (p_alcIsExtensionPresent(dev, "ALC_SOFT_output_mode")) p_alcGetIntegerv(dev, ALC_OUTPUT_MODE_SOFT, 1, &mode);
+    logf_("OpenAL: %s, output %s, headphone mode (HRTF) %s, direct stereo %s", p_alGetString(AL_VERSION),
+          mode == ALC_MONO_SOFT ? "mono" : mode == ALC_QUAD_SOFT ? "quad" : mode == ALC_SURROUND_5_1_SOFT ? "5.1" :
+          mode == ALC_SURROUND_6_1_SOFT ? "6.1" : mode == ALC_SURROUND_7_1_SOFT ? "7.1" : mode ? "stereo" : "unknown",
+          hrtf ? "on" : "off", ini_int("BGHall", "DirectStereo", 1) ? "on" : "off");
     if (!p_alcIsExtensionPresent(dev, "ALC_EXT_EFX")) { logf_("ERROR: this OpenAL has no effects (EFX)."); return; }
 #define X(t, n) if (!(p_##n = (t)p_alGetProcAddress(#n))) { logf_("ERROR: %s is missing", #n); return; }
     AL_FUNCS(X)
@@ -453,7 +462,7 @@ static int load_soft(void)
     if (!(g_soft = LoadLibraryA("soft_oal.dll"))) return 0;
 #define G(n) p_##n = (void *)GetProcAddress(g_soft, #n)
     G(alcMakeContextCurrent); G(alcGetContextsDevice); G(alcIsExtensionPresent); G(alGetError); G(alGetString);
-    G(alGetProcAddress); G(alSourcei); G(alSourcef); G(alSource3i); G(alGenSources);
+    G(alGetProcAddress); G(alSourcei); G(alSourcef); G(alSource3i); G(alGenSources); G(alcGetIntegerv); G(alcCreateContext);
 #undef G
     return 1;
 }
@@ -463,6 +472,7 @@ static int load_soft(void)
 AL_API void AL_APIENTRY alGenSources(ALsizei n, ALuint *src)
 {
     if (!load_soft()) return;
+    p_alGetError();     /* the game never reads errors, so an old one may still be pending */
     p_alGenSources(n, src);
     if (n <= 0 || !src || p_alGetError() != AL_NO_ERROR) return;
     if (!GetPrivateProfileIntA("BGHall", "DirectStereo", 1, g_ini)) return;
@@ -473,6 +483,24 @@ AL_API void AL_APIENTRY alGenSources(ALsizei n, ALuint *src)
 #ifndef HOST_MODULE
 #define HOST_MODULE GetModuleHandleA(NULL)
 #endif
+
+/* Headsets with virtual surround report 7.1. OpenAL Soft would then send 7.1, and Windows or the driver would fold it
+ * down for headphones: music ends up in the centre and loses bass. So ask for plain stereo unless the INI says otherwise. */
+ALC_API ALCcontext *ALC_APIENTRY alcCreateContext(ALCdevice *dev, const ALCint *attr)
+{
+    ALCint a[64];
+    int n = 0;
+    ALCcontext *c;
+    if (!load_soft()) return NULL;
+    if (!ini_int("BGHall", "StereoOutput", 1) || !p_alcIsExtensionPresent(dev, "ALC_SOFT_output_mode"))
+        return p_alcCreateContext(dev, attr);
+    if (attr) for (; attr[n] && n < 60; n += 2) { a[n] = attr[n]; a[n + 1] = attr[n + 1]; }
+    a[n++] = ALC_OUTPUT_MODE_SOFT;
+    a[n++] = ALC_STEREO_BASIC_SOFT;
+    a[n] = 0;
+    c = p_alcCreateContext(dev, a);
+    return c ? c : p_alcCreateContext(dev, attr);
+}
 
 ALC_API ALCboolean ALC_APIENTRY alcMakeContextCurrent(ALCcontext *ctx)
 {
