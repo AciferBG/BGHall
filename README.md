@@ -35,6 +35,9 @@ If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: n
 
 If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGHall/backup/0` and restores it when you uninstall. To uninstall, run the setup again.
 
+## Antivirus note: 
+The custom OpenAL32.dll is currently flagged by 1 out of 70 antivirus engines on VirusTotal (Microsoft Defender). This appears to be a false positive, possibly related to the runtime engine hooks. I am in the process of submitting the DLL to Microsoft for review in the hope of resolving this detection. The complete source code and build instructions are available on GitHub.
+
 **Infinity Sounds:** its component "Enhance Positional Audio" probably uses its own `OpenAL32.dll`. The two have not been tested together.
 
 ## First test areas (BG2EE and EET)
