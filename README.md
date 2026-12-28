@@ -33,6 +33,7 @@ If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: n
 2. Unpack the archive into the game folder, next to `Baldur.exe`.
 3. Run `Setup-BGHall.exe`.
 
+Antivirus note: The custom OpenAL32.dll is currently flagged by 1 out of 70 antivirus engines on VirusTotal (Microsoft Defender). This appears to be a false positive, possibly related to the runtime engine hooks. I am in the process of submitting the DLL to Microsoft for review in the hope of resolving this detection. The complete source code and build instructions are available on GitHub.
 If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGHall/backup/0` and restores it when you uninstall. To uninstall, run the setup again.
 
 ## Antivirus note: 
