@@ -2,7 +2,7 @@
 
 Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
 
-**Status: experiment (v0.5.1).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.5.2).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 ## What it does
 
@@ -22,7 +22,7 @@ Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: E
 |---|---|
 | BG2EE 2.7.2 | tested in game |
 | BG2EE 2.6.6 | tested in game |
-| BGEE 2.6 | first test in game passed: game recognised, reverb active in dungeons |
+| BGEE 2.6 | tested in game |
 | EET, other versions | untested |
 
 If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: no reverb, but the sound still works.
@@ -43,6 +43,7 @@ If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGH
 |---|---|---|
 | AR1402, Shadow Dragon | `BHDRAGN` | 5.5 s, strong and bright |
 | AR2100, Underdark | `BHUNDER` | 4 s, very muffled, hardly any early reflections |
+| AR2101, Beholder lair in the Underdark | `BHORGAN` | organic room |
 | AR1301, de'Arnise cellar | `BHCELLR` | 0.8 s, narrow corridors |
 | AR0308, Harper Hold, first floor | `BHTEMPL` | 3 s, rich and bright |
 | AR0512, Temple of Helm, Bridge District | `BHTEMPL` | 3 s, rich and bright |
