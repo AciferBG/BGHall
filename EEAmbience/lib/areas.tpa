@@ -1,0 +1,186 @@
+///////////////////////////////////////////////////////////////////////////////
+// Area => room. An entry for an area takes precedence over its area type.
+// Existing rows of these areas are replaced. Areas of mods that are not installed do no harm.
+///////////////////////////////////////////////////////////////////////////////
+
+// BGEE and BG2EE use the same area numbers for different areas. EET renames the areas of BG1 from AR to BG.
+ACTION_IF GAME_IS ~bg2ee eet~ BEGIN
+
+ACTION_DEFINE_ASSOCIATIVE_ARRAY eea_bg2 BEGIN
+	// Shadows of Amn
+	~AR0700~   => ~CITY00~               // Waukeen's Promenade, outdoors
+	~AR1402~   => ~AC#EA_DRAGON~         // Shadow Dragon
+	~AR2100~   => ~AC#EA_UNDERDARK~      // Underdark
+	~AR2101~   => ~AC#EA_ORGANIC~        // Beholder Cave in Underdark
+	~AR0205~   => ~AC#EA_ORGANIC~        // The Beholder Hideout (Unseeing Eye Plot)
+	~AR1301~   => ~AC#EA_CELLAR~         // de'Arnise cellar
+	~AR1008~   => ~STONE0~               // Twisted Rune, has no dungeon flag
+
+	// Temples and halls
+	~AR0308~   => ~AC#EA_TEMPLE~         // Harper Hold, first floor
+	~AR0512~   => ~AC#EA_TEMPLE~         // Temple of Helm, Bridge District
+	~AR0901~   => ~AC#EA_TEMPLE~         // Temple of Helm
+	~AR0902~   => ~AC#EA_TEMPLE~         // Temple of Lathander
+	~AR0903~   => ~AC#EA_TEMPLE~         // Order of the Radiant Heart
+	~AR0904~   => ~AC#EA_TEMPLE~         // Temple of Talos
+	~AR1010~   => ~AC#EA_TEMPLE~         // Temple of Waukeen
+	~AR2008~   => ~AC#EA_TEMPLE~         // Temple of Waukeen, Trademeet
+
+	// Enhanced Edition characters
+	~OH4101~   => ~AC#EA_TEMPLE~         // Rasaad - Dark Moon Heretic Temple Interior
+	~OH4220~   => ~STONE0~               // Rasaad - Dwarven Mines
+	~OH5000~   => ~AC#EA_TEMPLE~         // Dorn - Radiant Heart (Wedding)
+	~OH5110~   => ~AC#EA_CAVE_S~         // Dorn - Resurrection Gorge Cave
+	~OH7000~   => ~AC#EA_CRYPT~          // Hexxat - Top Left Quarter (Dragomir)
+	~OH7100~   => ~AC#EA_CRYPT~          // Hexxat - Bottom Left Quarter (Shou Lung)
+	~OH7200~   => ~AC#EA_CRYPT~          // Hexxat - Bottom Right Quarter (Zakhara)
+
+	// Throne of Bhaal
+	~AR5004~   => ~AC#EA_TEMPLE~         // Temple of Waukeen, Saradush
+	~AR5006~   => ~AC#EA_CELLAR~         // Saradush Prison
+	~AR5016~   => ~AC#EA_CELLAR~         // Saradush Castle Jail (Kiser Plot)
+END
+OUTER_SPRINT eea_array ~eea_bg2~
+OUTER_SPRINT eea_prefix ~~
+LAM EEA_SET_AREAS
+
+ACTION_DEFINE_ASSOCIATIVE_ARRAY eea_mods BEGIN
+	// Silverrealms
+	~ACIL20~   => ~AC#EA_UNDERDARK~
+	~ACIL2H~   => ~AC#EA_UNDERDARK~
+	~ACIL21~   => ~AC#EA_UNDERDARK_S~
+	~ACIL57~   => ~AC#EA_UNDERDARK_S~
+	~ACIL58~   => ~AC#EA_UNDERDARK_S~
+	~ACIL23~   => ~AC#EA_TEMPLE~
+	~ACIL53~   => ~AC#EA_TEMPLE~
+	~ACIL62~   => ~AC#EA_TEMPLE~
+	~ACIL63~   => ~AC#EA_TEMPLE~
+	~ACIL64~   => ~AC#EA_TEMPLE~
+	~ACIL29~   => ~AC#EA_ORGANIC~
+	~ACIL79~   => ~AC#EA_ORGANIC~
+	~ACIL50~   => ~STONE0~
+	~ACIL51~   => ~STONE0~
+	~ACIL52~   => ~STONE0~
+	~ACIL54~   => ~STONE0~
+	~ACIL55~   => ~STONE0~
+	~ACIL56~   => ~STONE0~
+	~ACIL65~   => ~STONE0~
+	~ACIL66~   => ~STONE0~
+	~ACIL67~   => ~STONE0~
+	~ACIL44~   => ~AC#EA_CAVE_XL~
+	~ACIL02~   => ~AC#EA_CAVE_S~
+	~ACIL36~   => ~AC#EA_CAVE_WET~
+	~ACIL59~   => ~AC#EA_LAVA~
+	~ACIL61~   => ~AC#EA_LAVA~
+	~ACIL4M~   => ~AC#EA_ECHO_S~
+	~ACIL90~   => ~AC#EA_ECHO_S~
+	~ACIL0A~   => ~AC#EA_CLEARING~
+	~ACIL41~   => ~AC#EA_CLEARING~
+
+	// Throne of the Mad God
+	~ACIL14~   => ~STONE0~
+	~ACIL15~   => ~STONE0~
+	~ACIL19~   => ~AC#EA_UNDERDARK~
+	~ACIL1K~   => ~AC#EA_UNDERDARK~
+
+	// Call of the Lost Goddess
+	~AC#W03~   => ~AC#EA_TEMPLE~
+	~AC#W61~   => ~AC#EA_ORGANIC~
+	~AC#W90~   => ~AC#EA_ORGANIC~
+	~AC#W71~   => ~AC#EA_ABYSS~
+	~AC#W72~   => ~AC#EA_ABYSS~
+	~AC#W73~   => ~AC#EA_ABYSS~
+	~AC#W74~   => ~AC#EA_ABYSS~
+	~AC#W75~   => ~AC#EA_ABYSS~
+	~AC#W76~   => ~AC#EA_ABYSS~
+	~AC#W77~   => ~AC#EA_ABYSS~
+
+	// Call of the Lost Goddess, Samora: no reverb, although the areas have a dungeon flag
+	~AC#W41~   => ~GENRIC~
+	~AC#W42~   => ~GENRIC~
+	~AC#W43~   => ~GENRIC~
+	~AC#W44~   => ~GENRIC~
+	~AC#W46~   => ~GENRIC~
+	~AC#W49~   => ~GENRIC~
+	~AC#W4A~   => ~GENRIC~
+	~AC#W4B~   => ~GENRIC~
+	~AC#W4C~   => ~GENRIC~
+	~AC#W4D~   => ~GENRIC~
+	~AC#W4G~   => ~GENRIC~
+	~AC#W4S~   => ~GENRIC~
+	~AC#W4W~   => ~GENRIC~
+
+	// Poisoned Pathways
+	~ACPP70~   => ~AC#EA_FOREST~
+
+	// Loretakers, dream areas
+	~AC#FP3~   => ~AC#EA_DREAM~
+	~AC#FP4~   => ~AC#EA_DREAM~
+	~AC#FP5~   => ~AC#EA_DREAM~
+	~AC#FP6~   => ~AC#EA_DREAM~
+
+	// Tomb of Traitors
+	~RRSM01~   => ~AC#EA_ECHO~
+	~RRSM02~   => ~AC#EA_CRYPT~
+	~RRSM05~   => ~AC#EA_CRYPT~
+	~RRSM20~   => ~AC#EA_CRYPT~
+	~RRSM25~   => ~AC#EA_CRYPT~
+	~RRSM07~   => ~AC#EA_HALL~
+	~RRSM08~   => ~AC#EA_HALL~
+END
+OUTER_SPRINT eea_array ~eea_mods~
+OUTER_SPRINT eea_prefix ~~
+LAM EEA_SET_AREAS
+
+END
+
+// BG1: area numbers without AR or BG
+ACTION_IF GAME_IS ~bgee eet~ BEGIN
+
+ACTION_DEFINE_ASSOCIATIVE_ARRAY eea_bg1 BEGIN
+	// Temples and halls
+	~0002~     => ~AC#EA_TEMPLE~         // Temple of Helm (Baldur's Gate)
+	~0130~     => ~AC#EA_TEMPLE~         // Hall of Wonders (Alora)
+	~0131~     => ~AC#EA_TEMPLE~         // Temple of Gond (Forthel August)
+	~0609~     => ~AC#EA_TEMPLE~         // Temple of Umberlee (Jalantha Mistmyr)
+	~2304~     => ~AC#EA_TEMPLE~         // Friendly Arm Inn, Temple of Wisdom (Gellana Mirrorshade)
+	~3401~     => ~AC#EA_TEMPLE~         // Beregost Temple, vestibule
+	~3402~     => ~AC#EA_TEMPLE~         // Beregost Temple, interior ( AKA Song of the Morning, Keldath Ormlyr)
+	~4802~     => ~AC#EA_TEMPLE~         // Temple of Helm (Nalin)
+
+	// Candlekeep Citadel
+	~2608~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, ground floor (Karan)
+	~2609~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, second floor (Koveras)
+	~2610~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, third floor (Rieltar, Brunos Costak, Tuth and Kestor)
+	~2611~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, fourth floor (Shistal)
+	~2612~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, fifth floor (Gorion's old room)
+	~2614~     => ~AC#EA_TEMPLE~         // Candlekeep Citadel, sixth floor (Ulraunt, Tethtoril)
+
+	// Other areas
+	~0123~     => ~AC#EA_UNDERDARK~      // Undercity (Temple of Bhaal, old city ruins)
+	~0125~     => ~STONE0~               // Temple of Bhaal (game finale)
+	~0146~     => ~AC#EA_CELLAR~         // Thieves Guild, Maze
+	~3202~     => ~STONE0~               // High Hedge, interior (Thalantyr)
+	~3900~     => ~AC#EA_ECHO~           // Ulcaster School, exterior (Ulcaster, Icharyd)
+
+	// No reverb for now
+	~4003~     => ~GENRIC~               // Temple of Yondalla, ground floor
+	~4004~     => ~GENRIC~               // Temple of Yondalla, basement
+END
+OUTER_SPRINT eea_array ~eea_bg1~
+OUTER_SPRINT eea_prefix ~AR~
+ACTION_IF GAME_IS ~eet~ BEGIN
+	OUTER_SPRINT eea_prefix ~BG~
+END
+LAM EEA_SET_AREAS
+
+ACTION_DEFINE_ASSOCIATIVE_ARRAY eea_bg1_oh BEGIN
+	~OH3010~   => ~AC#EA_TEMPLE~         // Rasaad - Dark Moon temple, interior
+	~OH3020~   => ~AC#EA_TEMPLE~         // Rasaad - Dark Moon temple, interior
+	~OH3100~   => ~AC#EA_TEMPLE~         // Rasaad - Dark Moon temple, interior
+END
+OUTER_SPRINT eea_array ~eea_bg1_oh~
+OUTER_SPRINT eea_prefix ~~
+LAM EEA_SET_AREAS
+
+END

@@ -1,0 +1,21 @@
+///////////////////////////////////////////////////////////////////////////////
+// Writes the areas of the array %eea_array% to SNDRESRF.2DA. %eea_prefix% is put in front of each area.
+///////////////////////////////////////////////////////////////////////////////
+
+DEFINE_ACTION_MACRO EEA_SET_AREAS BEGIN
+	COPY_EXISTING ~SNDRESRF.2DA~ ~override~
+		PATCH_PHP_EACH ~%eea_array%~ AS area => room BEGIN
+			REPLACE_TEXTUALLY CASE_INSENSITIVE ~^[ %TAB%]*%eea_prefix%%area_0%[ %TAB%][^%MNL%%LNL%]*[%MNL%%LNL%]*~ ~~
+		END
+		SPRINT rows ~~
+		PATCH_PHP_EACH ~%eea_array%~ AS area => room BEGIN
+			SPRINT rows ~%rows%%eea_prefix%%area_0%  %room%%WNL%~
+		END
+		// Make sure that the table ends with a line break
+		READ_ASCII (BUFFER_LENGTH - 1) last (1)
+		PATCH_IF NOT ~%last%~ STRING_EQUAL ~%LNL%~ BEGIN
+			SPRINT rows ~%WNL%%rows%~
+		END
+		INSERT_BYTES BUFFER_LENGTH (STRING_LENGTH ~%rows%~)
+		WRITE_ASCIIE (BUFFER_LENGTH - (STRING_LENGTH ~%rows%~)) ~%rows%~
+END

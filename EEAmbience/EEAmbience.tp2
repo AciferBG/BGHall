@@ -1,0 +1,87 @@
+BACKUP ~EEAmbience/backup~
+AUTHOR ~Acifer~
+VERSION ~0.8.0~
+
+///////////////////////////////////////////////////////////////////////////////
+// EEAmbience: environmental audio for the Enhanced Editions (formerly BGHall)
+// The DLL, bghall.ini and bghall.log keep their original names.
+///////////////////////////////////////////////////////////////////////////////
+
+BEGIN ~EEAmbience: Environmental audio by area~ DESIGNATED 0
+REQUIRE_PREDICATE (GAME_IS ~bgee bg2ee eet iwdee~) ~BGEE, BG2EE, EET or IWDEE only.~
+REQUIRE_PREDICATE (~%WEIDU_OS%~ STRING_EQUAL_CASE ~win32~) ~Windows only.~
+REQUIRE_PREDICATE (FILE_EXISTS ~Baldur.exe~ OR FILE_EXISTS ~Icewind.exe~) ~Baldur.exe or Icewind.exe was not found in the game folder.~
+
+REQUIRE_PREDICATE (NOT MOD_IS_INSTALLED ~BGHall.tp2~ ~0~) ~EEAmbience is the new name of BGHall. Please uninstall BGHall first (run Setup-BGHall.exe).~
+
+// The DLL is 64-bit. With a 32-bit EXE (before 2.6) the game would no longer start.
+OUTER_SPRINT exe ~Baldur.exe~
+ACTION_IF GAME_IS ~iwdee~ BEGIN
+	OUTER_SPRINT exe ~Icewind.exe~
+END
+OUTER_SET machine = 0
+COPY - ~%exe%~ ~%exe%~
+	READ_LONG 0x3c pe
+	READ_SHORT (pe + 4) machine
+ACTION_IF (machine != 0x8664) BEGIN
+	FAIL ~This %exe% is not 64-bit. EEAmbience needs version 2.6 or newer.~
+END
+
+// WeiDU saves an existing OpenAL32.dll in EEAmbience/backup/0 and restores it on uninstall.
+ACTION_IF FILE_EXISTS ~OpenAL32.dll~ BEGIN
+	PRINT ~The existing OpenAL32.dll is saved in EEAmbience/backup/0.~
+END
+COPY ~EEAmbience/dll/OpenAL32.dll~ ~OpenAL32.dll~
+     ~EEAmbience/dll/soft_oal.dll~ ~soft_oal.dll~
+     ~EEAmbience/bghall.ini~       ~bghall.ini~
+
+///////////////////////////////////////////////////////////////////////////////
+// SNDENVRN.2DA: rooms
+// ENVIRONMENT:  1 Generic, 2 PaddedCell, 3 Room, 4 Bathroom, 5 LivingRoom, 6 StoneRoom, 7 Auditorium,
+//               8 ConcertHall, 9 Cave, 10 Arena, 11 Hangar, 12 CarpetedHallway, 13 Hallway, 14 StoneCorridor,
+//               15 Alley, 16 Forest, 17 City, 18 Mountains, 19 Quarry, 20 Plain, 21 ParkingLot, 22 SewerPipe,
+//               23 Underwater, 24 Drugged, 25 Dizzy, 26 Psychotic
+// VOLUME x REVERB_LEVEL = strength, DECAY = decay time in seconds (0 = no reverb), DAMPING: 1 = bright, 0 = muffled
+///////////////////////////////////////////////////////////////////////////////
+
+// If the game does not have the two tables, create them.
+ACTION_IF NOT FILE_EXISTS_IN_GAME ~SNDENVRN.2DA~ BEGIN
+	COPY ~EEAmbience/2da/SNDENVRN.2DA~ ~override~
+END
+ACTION_IF NOT FILE_EXISTS_IN_GAME ~SNDRESRF.2DA~ BEGIN
+	COPY ~EEAmbience/2da/SNDRESRF.2DA~ ~override~
+END
+
+COPY_EXISTING ~SNDENVRN.2DA~ ~override~
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^STONE0[ %TAB%][^%MNL%%LNL%]*~ ~STONE0  6  1.0  2.309  0.53  0.4~    // original: 6 1.0 2.309 0.888 0.08
+	REPLACE_TEXTUALLY CASE_INSENSITIVE ~^CITY00[ %TAB%][^%MNL%%LNL%]*~ ~CITY00  17  1.0  2.0  0.4  0.3~      // original: 17 1.0 2.767 0.224 1.0
+
+// Only if a row is missing
+APPEND ~SNDENVRN.2DA~ ~STONE0  6  1.0  2.309  0.53  0.4~  UNLESS ~^STONE0~
+APPEND ~SNDENVRN.2DA~ ~CITY00  17  1.0  2.0  0.4  0.3~    UNLESS ~^CITY00~
+APPEND ~SNDENVRN.2DA~ ~GENRIC  0  1.0  0.0  1.0  1.0~     UNLESS ~^GENRIC[ %TAB%]~
+
+INCLUDE ~%MOD_FOLDER%/lib/rooms.tpa~
+
+///////////////////////////////////////////////////////////////////////////////
+// SNDRESRF.2DA: area -> room. An entry for an area takes precedence over its area type.
+///////////////////////////////////////////////////////////////////////////////
+
+INCLUDE ~%MOD_FOLDER%/lib/functions.tph~
+
+// BGEE and IWDEE: remove the rows of BG2 areas. The table of IWDEE is a copy of the one from BG2, but its areas have
+// other numbers. IWDEE has no entries for single areas: dungeons use STONE0, everything else stays dry.
+ACTION_IF GAME_IS ~bgee iwdee~ BEGIN
+	COPY_EXISTING ~SNDRESRF.2DA~ ~override~
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^AR[0-9][0-9][0-9][0-9][ %TAB%]+\(STONE0\|GENRIC\)[ %TAB%]*\([%MNL%%LNL%]+\|$\)~ ~~
+	BUT_ONLY
+END
+
+INCLUDE ~%MOD_FOLDER%/lib/areas.tpa~
+
+// Defaults by area type
+APPEND ~SNDRESRF.2DA~ ~DUNGEON  STONE0~  UNLESS ~^DUNGEON~
+APPEND ~SNDRESRF.2DA~ ~FOREST   GENRIC~  UNLESS ~^FOREST~
+APPEND ~SNDRESRF.2DA~ ~CITY     GENRIC~  UNLESS ~^CITY~
+APPEND ~SNDRESRF.2DA~ ~OUTDOOR  GENRIC~  UNLESS ~^OUTDOOR~
+APPEND ~SNDRESRF.2DA~ ~INDOOR   GENRIC~  UNLESS ~^INDOOR~

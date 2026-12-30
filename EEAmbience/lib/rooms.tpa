@@ -1,0 +1,41 @@
+///////////////////////////////////////////////////////////////////////////////
+// Rooms of EEAmbience: ENVIRONMENT  VOLUME  DECAY  DAMPING  REVERB_LEVEL
+// Existing rows of these rooms are replaced.
+///////////////////////////////////////////////////////////////////////////////
+
+ACTION_DEFINE_ASSOCIATIVE_ARRAY eea_rooms BEGIN
+	~AC#EA_DRAGON~         => ~7   1.0  5.5  0.8   0.9 ~    // large hall, bright, long
+	~AC#EA_TEMPLE~         => ~7   1.0  3.0  0.8   0.6 ~    // temples and throne rooms: like DRAGON, but shorter and quieter
+	~AC#EA_HALL~           => ~6   1.0  1.5  0.5   0.35~    // medium-sized stone chambers
+	~AC#EA_CRYPT~          => ~8   1.0  2.8  0.5   0.35~    // tombs and crypts
+	~AC#EA_CELLAR~         => ~15  1.0  1.1  0.8   0.5 ~    // narrow cellar corridors, short and bright
+	~AC#EA_ORGANIC~        => ~14  1.0  0.5  0.4   0.3 ~    // organic rooms like the beholder caves, very short
+	~AC#EA_CAVE_S~         => ~9   1.0  1.2  0.5   0.4 ~    // small cave
+	~AC#EA_CAVE_WET~       => ~9   1.0  2.0  0.75  0.4 ~    // large, wet cave
+	~AC#EA_CAVE_XL~        => ~8   1.0  4.0  0.4   0.3 ~    // huge, dark cave
+	~AC#EA_LAVA~           => ~8   1.0  4.5  0.2   0.6 ~    // lava chamber: large, very muffled
+	~AC#EA_UNDERDARK~      => ~1   1.0  4.0  0.3   0.4 ~    // Underdark: large, muffled, hardly any early reflections
+	~AC#EA_UNDERDARK_S~    => ~1   1.0  2.3  0.3   0.25~    // smaller Underdark caves
+	~AC#EA_ECHO~           => ~16  1.0  0.1  0.6   0.25~    // outdoors, narrow valley: one short echo, no reverb
+	~AC#EA_ECHO_S~         => ~16  1.0  0.1  0.6   0.04~    // outdoors, mountains: very faint echo
+	~AC#EA_FOREST~         => ~16  1.0  0.1  0.4   0.07~    // forest: very faint echo
+	~AC#EA_CLEARING~       => ~16  1.0  0.5  0.3   0.15~    // forest clearing
+	~AC#EA_DREAM~          => ~24  1.0  2.0  0.6   0.12~    // dream: floating, subtle
+	~AC#EA_ABYSS~          => ~26  1.0  1.3  0.6   0.2 ~    // Abyss: short, fluttering echoes
+END
+
+COPY_EXISTING ~SNDENVRN.2DA~ ~override~
+	PATCH_PHP_EACH eea_rooms AS room => values BEGIN
+		REPLACE_TEXTUALLY CASE_INSENSITIVE ~^[ %TAB%]*%room_0%[ %TAB%][^%MNL%%LNL%]*[%MNL%%LNL%]*~ ~~
+	END
+	SPRINT rows ~~
+	PATCH_PHP_EACH eea_rooms AS room => values BEGIN
+		SPRINT rows ~%rows%%room_0%  %values%%WNL%~
+	END
+	// Make sure that the table ends with a line break
+	READ_ASCII (BUFFER_LENGTH - 1) last (1)
+	PATCH_IF NOT ~%last%~ STRING_EQUAL ~%LNL%~ BEGIN
+		SPRINT rows ~%WNL%%rows%~
+	END
+	INSERT_BYTES BUFFER_LENGTH (STRING_LENGTH ~%rows%~)
+	WRITE_ASCIIE (BUFFER_LENGTH - (STRING_LENGTH ~%rows%~)) ~%rows%~

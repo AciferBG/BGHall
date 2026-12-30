@@ -23,7 +23,7 @@
 #include "AL/efx-presets.h"
 #include "patterns.h"
 
-#define VERSION_TEXT "BGHall 0.5.1"
+#define VERSION_TEXT "BGHall 0.6.0"
 #define NCHAN 21
 
 /* same order as in SNDCHANN.2DA */
@@ -422,6 +422,7 @@ static int install_hooks(BYTE *mod)
         if (!memcmp(s[i].Name, ".text\0\0", 8)) { text = mod + s[i].VirtualAddress; size = s[i].Misc.VirtualSize; }
     if (!text) { logf_("ERROR: no code section found."); return 0; }
     fe = find_pattern(text, size, PAT_SETENV, &he);
+    if (!he) fe = find_pattern(text, size, PAT_SETENV_IWD, &he);
     fb = find_pattern(text, size, PAT_CREATEBUF, &hb);
     logf_("Matches: SetEnvironment %d, CreateBuffer %d", he, hb);
     if (he != 1 || hb != 1) return 0;

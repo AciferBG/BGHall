@@ -1,8 +1,12 @@
-# BGHall
+# EEAmbience
 
-Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area.
+**Environmental Audio for the Enhanced Editions**
 
-**Status: experiment (v0.5.2).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+Every place gets its own acoustics: environmental audio for Baldur's Gate, Baldur's Gate II and Icewind Dale: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area. EEAmbience adds no new background sounds, it changes how the existing sounds of the game are heard in a room.
+
+**Status: experiment (v0.8.0).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+
+EEAmbience was first published as BGHall. The DLL still reports that name, and its files are still called `bghall.ini` and `bghall.log`.
 
 ## What it does
 
@@ -16,50 +20,56 @@ Environmental reverb for Baldur's Gate: Enhanced Edition and Baldur's Gate II: E
 ## Requirements
 
 - Windows
-- BGEE (with or without SoD), BG2EE or EET, version 2.6 or newer (64-bit)
+- BGEE (with or without SoD), BG2EE, EET or IWDEE, version 2.6 or newer (64-bit)
 
 | Game version | State |
 |---|---|
 | BG2EE 2.7.2 | tested in game |
 | BG2EE 2.6.6 | tested in game |
-| BGEE 2.6 | tested in game |
+| BGEE 2.6 | first test in game passed: game recognised, reverb active in dungeons |
+| IWDEE 2.6.6 | tested in game |
 | EET, other versions | untested |
 
-If BGHall does not recognise your `Baldur.exe`, it leaves the game code alone: no reverb, but the sound still works.
+If EEAmbience does not recognise your `Baldur.exe` or `Icewind.exe`, it leaves the game code alone: no reverb, but the sound still works.
 
 ## Installation
 
 1. Close the game.
-2. Unpack the archive into the game folder, next to `Baldur.exe`.
-3. Run `Setup-BGHall.exe`.
+2. Unpack the archive into the game folder, next to `Baldur.exe` or `Icewind.exe`.
+3. Run `Setup-EEAmbience.exe`.
 
-If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `BGHall/backup/0` and restores it when you uninstall. To uninstall, run the setup again.
-**Infinity Sounds:** its component "Enhance Positional Audio" probably uses its own `OpenAL32.dll`. The two have not been tested together.
+If there already is an `OpenAL32.dll` in the game folder, WeiDU saves it in `EEAmbience/backup/0` and restores it when you uninstall. To uninstall, run the setup again.
 
-## Antivirus note: 
-The custom OpenAL32.dll is currently flagged by 1 out of 70 antivirus engines on VirusTotal (Microsoft Defender). This appears to be a false positive, possibly related to the runtime engine hooks. I am in the process of submitting the DLL to Microsoft for review in the hope of resolving this detection. The complete source code and build instructions are available on GitHub.
+Install EEAmbience after your other mods if you can. Otherwise WeiDU has to reinstall all later mods whenever you update it. You can add it to a game in progress: it only changes the DLL and two tables, not your saved games.
 
-## First test areas (BG2EE and EET)
+**EET:** install EEAmbience after EET is finished, not in BGEE before the conversion. EET keeps the list of areas from BGEE, but not the rooms, so the areas of BG1 would have no reverb.
 
-| Area | Room | Sound |
-|---|---|---|
-| AR1402, Shadow Dragon | `BHDRAGN` | 5.5 s, strong and bright |
-| AR2100, Underdark | `BHUNDER` | 4 s, very muffled, hardly any early reflections |
-| AR2101, Beholder lair in the Underdark | `BHORGAN` | organic room |
-| AR1301, de'Arnise cellar | `BHCELLR` | 0.8 s, narrow corridors |
-| AR0308, Harper Hold, first floor | `BHTEMPL` | 3 s, rich and bright |
-| AR0512, Temple of Helm, Bridge District | `BHTEMPL` | 3 s, rich and bright |
-| AR0901, Temple of Helm | `BHTEMPL` | 3 s, rich and bright |
-| AR0902, Temple of Lathander | `BHTEMPL` | 3 s, rich and bright |
-| AR0903, Order of the Radiant Heart | `BHTEMPL` | 3 s, rich and bright |
-| AR0904, Temple of Talos | `BHTEMPL` | 3 s, rich and bright |
-| AR1010, Temple of Waukeen | `BHTEMPL` | 3 s, rich and bright |
-| AR1008, Twisted Rune | `STONE0` | like a regular dungeon; the area has no dungeon flag |
-| AR0700, Waukeen's Promenade | `CITY00` | just a hint |
+**Updating from BGHall:** uninstall BGHall with `Setup-BGHall.exe` first, then install EEAmbience. If you changed `bghall.ini` or the two tables by hand, keep a copy.
 
-All other dungeons use `STONE0` unless `SNDRESRF.2DA` says otherwise. Other area types stay dry for now.
+**Infinity Sounds:** its component "Enhance Positional Audio" probably uses its own `OpenAL32.dll`. If you want both, install EEAmbience after Infinity Sounds, otherwise there is no reverb. EEAmbience asks for plain stereo by default; to use the crossfeed or HRTF settings of Infinity Sounds, try `StereoOutput=0` in `bghall.ini`. The two have not been tested together yet.
 
-BGEE has no entries for single areas yet. Every area flagged as a dungeon uses `STONE0`.
+## Areas
+
+Every area flagged as a dungeon uses `STONE0`, a general stone room, unless `SNDRESRF.2DA` says otherwise. Other area types stay dry. On top of that, these areas have their own sound:
+
+| Game | Areas |
+|---|---|
+| BG1 | temples of Helm, Lathander, Gond, Umberlee and the Temple of Wisdom, Hall of Wonders, Candlekeep Citadel, Undercity, Thieves Guild maze, High Hedge, Ulcaster School (outside), Dark Moon temple |
+| BG2 | Shadow Dragon, Underdark, beholder caves, de'Arnise cellar, Twisted Rune, Waukeen's Promenade, the temples, Harper Hold, Radiant Heart, some areas of Rasaad, Dorn and Hexxat |
+| ToB | temple of Waukeen and both prisons in Saradush; other areas as in the original table |
+| SoD | no individual entries yet |
+| IWDEE | no individual entries, all dungeons use `STONE0` |
+
+EEAmbience also brings the sound for my own mods. You do not need to reinstall them, the entries are always there and do nothing if a mod is not installed:
+
+- Call of the Lost Goddess
+- Loretakers
+- Poisoned Pathways
+- Silverrealms
+- Throne of the Mad God
+- Tomb of Traitors
+
+All rooms are in `EEAmbience/lib/rooms.tpa`, all areas in `EEAmbience/lib/areas.tpa`.
 
 ## For modders
 
@@ -77,9 +87,13 @@ APPEND ~SNDENVRN.2DA~ ~MYROOM  9            1.0     3.0    0.4      0.6~ UNLESS 
 APPEND ~SNDRESRF.2DA~ ~MYAREA  MYROOM~ UNLESS ~^MYAREA~
 ```
 
-As far as I can tell, the game itself makes no use of these entries, so they do no harm without BGHall.
+If you would like to have the areas of your mod included in EEAmbience, just send me the lines.
 
-| Column | Meaning in BGHall |
+Please use your own prefix for room names. The `AC#EA_` rooms belong to EEAmbience and their values may change.
+
+As far as I can tell, the game itself makes no use of these entries, so they do no harm without EEAmbience.
+
+| Column | Meaning in EEAmbience |
 |---|---|
 | `ENVIRONMENT` | base room, see below |
 | `VOLUME` × `REVERB_LEVEL` | strength, 0 to 1 each |
@@ -113,14 +127,35 @@ Reinstalling replaces this file.
 
 ## How it works
 
-The game loads `OpenAL32.dll` from its own folder. BGHall takes that place and passes everything on to OpenAL Soft (`soft_oal.dll`), which calculates the reverb in real time. No sound file is changed.
+![How EEAmbience works](EEAmbience/docs/EEAmbience-Diagram.png)
 
-At startup, BGHall redirects three calls in memory. `Baldur.exe` on disk is not modified.
+OpenAL is the programming interface that the Enhanced Editions use for their sound. The game looks for `OpenAL32.dll` in its own folder first. EEAmbience takes that place and passes everything on to OpenAL Soft (`soft_oal.dll`), which calculates the reverb in real time. No sound file is changed.
 
-- `CSoundMixer::SetEnvironment` (two calls): the engine still calls it whenever an area is activated, but the function is an empty stub. BGHall reads the area and its type here.
-- `CSoundImp::CreateBuffer` (one call): regular sounds get their OpenAL source here. BGHall sets the reverb level according to the channel. Music and movies take a different path and never pass through it.
+At startup, EEAmbience redirects three calls in memory. `Baldur.exe` or `Icewind.exe` on disk is not modified.
+
+- `CSoundMixer::SetEnvironment` (two calls): the engine still calls it whenever an area is activated, but the function is an empty stub. EEAmbience reads the area and its type here.
+- `CSoundImp::CreateBuffer` (one call): regular sounds get their OpenAL source here. EEAmbience sets the reverb level according to the channel. Music and movies take a different path and never pass through it.
 
 The places are found by pattern search, not by fixed addresses.
+
+## Is it safe?
+
+EEAmbience installs a DLL, so it is fair to ask. This is what `OpenAL32.dll` does:
+
+- It reads `bghall.ini` and the two tables, and writes a single file, `bghall.log`.
+- It changes three calls in the memory of the running game, nothing else.
+- It has no network code, changes no Windows settings and starts no other programs.
+- The `OpenAL32.dll` in your Windows folder is never touched, so other games are not affected.
+
+**Virus scanners.** VirusTotal results from 28 December 2026:
+
+| File | Reported by | Note |
+|---|---|---|
+| `OpenAL32.dll` | 1 of 70 (Microsoft, `Wacatac.C!ml`) | the DLL of EEAmbience, result of the previous build without IWDEE |
+| `soft_oal.dll` | 0 of 68 | OpenAL Soft, unmodified |
+| `Setup-EEAmbience.exe` | 3 of 70 (Google, Ikarus, SecureAge) | WeiDU 249, unmodified |
+
+I believe these are false positives. The DLL is not digitally signed and redirects calls in memory, which looks suspicious to automatic detection. If your scanner removes `OpenAL32.dll`, there is no reverb; please let me know. The full source code is included, so you can check it and build the DLL yourself. Please download EEAmbience only from this repository.
 
 ## Known limits
 
@@ -133,7 +168,7 @@ Please attach `bghall.log` from the game folder and name your game version. The 
 
 ## Building
 
-The source is in `BGHall/source`. You need mingw-w64 and the `AL` header folder from OpenAL Soft 1.24.3; `build.sh` contains the command.
+The source is in `EEAmbience/source`. You need mingw-w64 and the `AL` header folder from OpenAL Soft 1.24.3; `build.sh` contains the command.
 
 ## Credits
 
@@ -143,5 +178,6 @@ The source is in `BGHall/source`. You need mingw-w64 and the `AL` header folder 
 - [IESDP](https://gibberlings3.github.io/iesdp)
 - [WeiDU](https://github.com/WeiDUorg/weidu) (GPL)
 - [Infinity Sounds](https://mods.shsforums.net/readmes/infinity-sounds/readme-infinitysounds.html), which restores EAX for the original BG2
+- Skellytz' [research notes on EAX in BG2](https://www.shsforums.net/topic/62307-eax-sound-processing-in-bg2/)
 
-BGHall itself is released under the MIT License. The licences of OpenAL Soft are in `BGHall/licences`. No files from Baldur's Gate are included.
+EEAmbience itself is released under the MIT License. The licences of OpenAL Soft are in `EEAmbience/licences`. No files from the games are included.

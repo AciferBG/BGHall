@@ -5,6 +5,13 @@ static const char PAT_SETENV[] =
     "?? ?? ?? ?? 48 8B CB E8 ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 48 8B 5C 24 "
     "38 32 C0 48 83 C4 20 5F C3 "
     ;
+/* CSoundMixer::SetEnvironment in IWDEE 2.6.6: same function, compiled differently */
+static const char PAT_SETENV_IWD[] =
+    "48 89 54 24 10 48 89 4C 24 08 53 57 48 83 EC 38 48 C7 44 24 20 FE FF FF "
+    "FF 48 8B FA 48 8D 4C 24 50 E8 ?? ?? ?? ?? 48 8B D8 48 89 44 24 68 48 8B "
+    "D0 48 8D 4C 24 60 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 90 48 8B CB E8 "
+    "?? ?? ?? ?? 90 48 8B CF E8 ?? ?? ?? ?? 32 C0 48 83 C4 38 5F 5B C3 "
+    ;
 /* CSoundImp::CreateBuffer */
 static const char PAT_CREATEBUF[] =
     "40 53 48 83 EC 40 80 79 4C 00 48 8B D9 75 04 C6 41 4C 01 48 8B 0D ?? ?? "

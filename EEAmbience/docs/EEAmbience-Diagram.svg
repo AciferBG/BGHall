@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1015" viewBox="0 0 900 1015"><title>How EEAmbience works</title><rect width="900" height="1015" fill="#FFFFFF"/><text x="450" y="48" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">How EEAmbience works</text>
+<text x="450" y="74" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#666666" text-anchor="middle">Environmental Audio for the Enhanced Editions</text>
+<rect x="25" y="96" width="850" height="596" rx="14" fill="#FFFFFF" stroke="#999999" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="45" y="121" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#666666" text-anchor="start">Game folder</text>
+<rect x="45" y="136" width="810" height="140" rx="10" fill="#EFEFEF" stroke="#777777" stroke-width="1.2"/>
+<text x="65" y="162" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#333333" text-anchor="start">Baldur.exe</text>
+<text x="158" y="162" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#666666" text-anchor="start">the game, not modified on disk</text>
+<rect x="65.0" y="178" width="240" height="82" rx="8" fill="#FFFFFF" stroke="#777777" stroke-width="1.2"/>
+<text x="185" y="201" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">Area is entered</text>
+<text x="185" y="223" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#333333" text-anchor="middle">SetEnvironment</text>
+<text x="185" y="243" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#666666" text-anchor="middle">an empty stub in the EEs</text>
+<rect x="330.0" y="178" width="240" height="82" rx="8" fill="#FFFFFF" stroke="#777777" stroke-width="1.2"/>
+<text x="450" y="201" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">A sound starts</text>
+<text x="450" y="223" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#333333" text-anchor="middle">CreateBuffer</text>
+<text x="450" y="243" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#666666" text-anchor="middle">voices, footsteps, combat …</text>
+<rect x="595.0" y="178" width="240" height="82" rx="8" fill="#FFFFFF" stroke="#777777" stroke-width="1.2"/>
+<text x="715" y="201" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">Music and movies</text>
+<text x="715" y="223" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#333333" text-anchor="middle">separate path</text>
+<text x="715" y="243" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#666666" text-anchor="middle">not redirected</text>
+<rect x="45" y="336" width="810" height="196" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="65" y="363" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#085041" text-anchor="start">OpenAL32.dll</text>
+<text x="200" y="363" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#0F6E56" text-anchor="start">EEAmbience</text>
+<rect x="65.0" y="382" width="240" height="134" rx="8" fill="#B9E8D8" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="185" y="407" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#085041" text-anchor="middle">Choose the room</text>
+<text x="185" y="431" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">override/SNDRESRF.2DA</text>
+<text x="185" y="452" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">area or area type → room</text>
+<text x="185" y="473" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">override/SNDENVRN.2DA</text>
+<text x="185" y="494" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">room → decay, damping, level</text>
+<rect x="330.0" y="382" width="240" height="134" rx="8" fill="#B9E8D8" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="450" y="407" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#085041" text-anchor="middle">Set the reverb level</text>
+<text x="450" y="431" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">bghall.ini</text>
+<text x="450" y="452" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">one level for each sound channel</text>
+<text x="450" y="473" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">voices 100 %, footsteps 60 %,</text>
+<text x="450" y="494" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#085041" text-anchor="middle">interface 0 %</text>
+<rect x="595.0" y="382" width="240" height="134" rx="8" fill="#FFFFFF" stroke="#777777" stroke-width="1.2"/>
+<text x="715" y="407" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">Pass through</text>
+<text x="715" y="431" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#555555" text-anchor="middle">music and movies</text>
+<text x="715" y="452" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#555555" text-anchor="middle">stay without reverb</text>
+<rect x="45" y="592" width="810" height="80" rx="10" fill="#EFEFEF" stroke="#777777" stroke-width="1.2"/>
+<text x="450" y="623" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#333333" text-anchor="middle">soft_oal.dll (OpenAL Soft, unmodified)</text>
+<text x="450" y="648" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="normal" fill="#555555" text-anchor="middle">calculates the reverb in real time and mixes all sounds</text>
+<line x1="185" y1="260" x2="185" y2="373" stroke="#0F6E56" stroke-width="2"/><polygon points="179,372 191,372 185,382" fill="#0F6E56"/>
+<line x1="185" y1="516" x2="185" y2="583" stroke="#0F6E56" stroke-width="2"/><polygon points="179,582 191,582 185,592" fill="#0F6E56"/>
+<line x1="450" y1="260" x2="450" y2="373" stroke="#0F6E56" stroke-width="2"/><polygon points="444,372 456,372 450,382" fill="#0F6E56"/>
+<line x1="450" y1="516" x2="450" y2="583" stroke="#0F6E56" stroke-width="2"/><polygon points="444,582 456,582 450,592" fill="#0F6E56"/>
+<line x1="715" y1="260" x2="715" y2="373" stroke="#777777" stroke-width="2" stroke-dasharray="6 5"/><polygon points="709,372 721,372 715,382" fill="#777777"/>
+<line x1="715" y1="516" x2="715" y2="583" stroke="#777777" stroke-width="2" stroke-dasharray="6 5"/><polygon points="709,582 721,582 715,592" fill="#777777"/>
+<text x="317" y="312" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#0F6E56" text-anchor="middle">calls redirected in memory</text>
+<line x1="450" y1="672" x2="450" y2="729" stroke="#777777" stroke-width="2"/><polygon points="444,728 456,728 450,738" fill="#777777"/>
+<rect x="320" y="738" width="260" height="48" rx="8" fill="#EFEFEF" stroke="#777777" stroke-width="1.2"/>
+<text x="450" y="768" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#333333" text-anchor="middle">Windows → headphones, speakers</text>
+<rect x="25" y="816" width="850" height="176" rx="10" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1.2"/>
+<text x="45" y="844" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#222222" text-anchor="start">What is OpenAL?</text>
+<text x="45" y="868" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">A programming interface for 3D audio. The Enhanced</text>
+<text x="45" y="888" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">Editions send all their sound through it. OpenAL Soft is a</text>
+<text x="45" y="908" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">free, open-source version of OpenAL that can also</text>
+<text x="45" y="928" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">calculate reverb, similar to the old EAX.</text>
+<text x="465" y="844" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#222222" text-anchor="start">Where is it?</text>
+<text x="465" y="868" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">With EEAmbience: both DLLs are in the game folder, next to</text>
+<text x="465" y="888" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">Baldur.exe. The game loads OpenAL32.dll from there first.</text>
+<text x="465" y="908" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">Without it: the game uses the OpenAL32.dll that is installed</text>
+<text x="465" y="928" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">in Windows (System32). EEAmbience never changes that file.</text>
+<rect x="45" y="962" width="14" height="14" rx="3" fill="#B9E8D8" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="66" y="974" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#444444" text-anchor="start">EEAmbience</text>
+<rect x="160" y="962" width="14" height="14" rx="3" fill="#EFEFEF" stroke="#777777" stroke-width="1.2"/>
+<text x="181" y="974" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#444444" text-anchor="start">game and OpenAL Soft</text>
+<line x1="335" y1="969" x2="370" y2="969" stroke="#777777" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="378" y="974" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#444444" text-anchor="start">without reverb</text></svg>
