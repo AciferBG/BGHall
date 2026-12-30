@@ -4,7 +4,7 @@
 
 Every place gets its own acoustics: environmental audio for Baldur's Gate, Baldur's Gate II and Icewind Dale: Enhanced Edition. Voices, footsteps, spells and combat echo in dungeons again, with a different acoustic environment for each area. EEAmbience adds no new background sounds, it changes how the existing sounds of the game are heard in a room.
 
-**Status: experiment (v0.8.0).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
+**Status: experiment (v0.8.1).** I am sharing it early to compare notes with other modders. Expect changes, and please keep a backup of your game folder.
 
 EEAmbience was first published as BGHall. The DLL still reports that name, and its files are still called `bghall.ini` and `bghall.log`.
 
@@ -26,7 +26,7 @@ EEAmbience was first published as BGHall. The DLL still reports that name, and i
 |---|---|
 | BG2EE 2.7.2 | tested in game |
 | BG2EE 2.6.6 | tested in game |
-| BGEE 2.6 | first test in game passed: game recognised, reverb active in dungeons |
+| BGEE 2.6 | tested in game |
 | IWDEE 2.6.6 | tested in game |
 | EET, other versions | untested |
 
@@ -147,11 +147,11 @@ EEAmbience installs a DLL, so it is fair to ask. This is what `OpenAL32.dll` doe
 - It has no network code, changes no Windows settings and starts no other programs.
 - The `OpenAL32.dll` in your Windows folder is never touched, so other games are not affected.
 
-**Virus scanners.** VirusTotal results from 28 December 2026:
+**Virus scanners.** VirusTotal results from 30 December 2026 (`OpenAL32.dll`) and 28 December 2026 (the other two):
 
 | File | Reported by | Note |
 |---|---|---|
-| `OpenAL32.dll` | 1 of 70 (Microsoft, `Wacatac.C!ml`) | the DLL of EEAmbience, result of the previous build without IWDEE |
+| `OpenAL32.dll` | 1 of 69 (Microsoft, `Wacatac.B!ml`) | the DLL of EEAmbience |
 | `soft_oal.dll` | 0 of 68 | OpenAL Soft, unmodified |
 | `Setup-EEAmbience.exe` | 3 of 70 (Google, Ikarus, SecureAge) | WeiDU 249, unmodified |
 
