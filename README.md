@@ -48,6 +48,10 @@ Install EEAmbience after your other mods if you can. Otherwise WeiDU has to rein
 
 **Infinity Sounds:** its component "Enhance Positional Audio" probably uses its own `OpenAL32.dll`. If you want both, install EEAmbience after Infinity Sounds, otherwise there is no reverb. EEAmbience asks for plain stereo by default; to use the crossfeed or HRTF settings of Infinity Sounds, try `StereoOutput=0` in `bghall.ini`. The two have not been tested together yet.
 
+## Antivirus note:
+
+The custom OpenAL32.dll is currently flagged by 1 out of 70 antivirus engines on VirusTotal (Microsoft Defender). This appears to be a false positive, possibly related to the runtime engine hooks. I am in the process of submitting the DLL to Microsoft for review in the hope of resolving this detection. The complete source code and build instructions are available on GitHub.
+
 ## Areas
 
 Every area flagged as a dungeon uses `STONE0`, a general stone room, unless `SNDRESRF.2DA` says otherwise. Other area types stay dry. On top of that, these areas have their own sound:
